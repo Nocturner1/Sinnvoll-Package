@@ -4,616 +4,683 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sinnvoll Group Experiences — Paket-Konfigurator</title>
-<link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Calibri:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-/* === BRAND VARS (aus Markenhandbuch) === */
 :root {
-  --ink: #111110;
-  --ink2: #3a3a35;
-  --ink3: #7a7a70;
-  --paper: #f8f6f1;
-  --paper2: #eeebe3;
-  --paper3: #e2ddd4;
-  --gold: #b08d57;
-  --gold-light: #f2e8d5;
-  --teal: #1e5c4e;
-  --teal-light: #e4f0ec;
-  --blue: #1b3d6b;
-  --blue-light: #e5ecf6;
-  --accent: #c14a10;
-  --r: 4px;
-  --rlg: 10px;
-
-  /* Typography — +3pt vs v1 */
-  --fs-body: 16px;       /* was 13px → now 16px */
-  --fs-sm: 14px;         /* was 11px → now 14px */
-  --fs-xs: 13px;         /* was 10px → now 13px */
-  --fs-label: 13px;      /* was 10px → now 13px */
-  --fs-h1: 50px;
-  --fs-h2: 22px;
-  --fs-stat: 34px;
+  --ink:      #141412;
+  --ink2:     #383832;
+  --ink3:     #7c7c70;
+  --paper:    #f7f5f0;
+  --paper2:   #edeae3;
+  --paper3:   #dedad1;
+  --gold:     #b08d57;
+  --gold-l:   #f0e6d2;
+  --teal:     #1d5c4d;
+  --teal-l:   #e2f0eb;
+  --blue:     #1a3d6c;
+  --blue-l:   #e3ecf6;
+  --red:      #b83210;
+  --wine:     #6b1c1c;
+  --wine-l:   #f5e8e8;
+  --fs-h1:    48px;
+  --fs-h2:    21px;
+  --fs-body:  16px;
+  --fs-sm:    14px;
+  --fs-xs:    13px;
+  --fs-lbl:   12px;
+  --r:        5px;
+  --rlg:      12px;
 }
-
-* { box-sizing: border-box; margin: 0; padding: 0; }
-
-body {
-  font-family: 'Calibri', 'Trebuchet MS', sans-serif;
-  background: var(--paper);
-  color: var(--ink);
-  min-height: 100vh;
-  font-size: var(--fs-body);
-  line-height: 1.6;
-}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Lato',sans-serif;background:var(--paper);color:var(--ink);font-size:var(--fs-body);line-height:1.6;}
 
 /* ── HEADER ── */
-.site-header {
-  background: var(--ink);
-  color: var(--paper);
-  padding: 16px 40px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  gap: 16px;
-}
-.logo { display: flex; align-items: center; gap: 14px; }
-.logo-sq { width: 28px; height: 28px; background: #fff; flex-shrink: 0; }
-.logo-ci { width: 28px; height: 28px; border-radius: 50%; background: #fff; flex-shrink: 0; margin-left: -8px; }
-.logo-text { display: flex; flex-direction: column; }
-.logo-main { font-family: 'Fjalla One', sans-serif; font-size: 20px; letter-spacing: 0.04em; color: #fff; line-height: 1; }
-.logo-sub { font-size: var(--fs-xs); letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-top: 1px; }
-.header-nav { display: flex; gap: 6px; flex-wrap: wrap; }
-.nav-pill {
-  font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase;
-  padding: 7px 16px; border-radius: 20px; cursor: pointer; transition: all .2s;
-  border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.7);
-  background: transparent; font-family: inherit;
-}
-.nav-pill.active { background: var(--gold); border-color: var(--gold); color: var(--ink); font-weight: 700; }
-.nav-pill:hover:not(.active) { border-color: rgba(255,255,255,0.5); color: #fff; }
+.hdr{background:var(--ink);padding:14px 36px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;gap:12px;}
+.hdr-logo{display:flex;align-items:center;gap:12px;text-decoration:none;}
+/* Sinnvoll Logo: Quadrat + Kreis klar getrennt, gleichgross */
+.sg-logo{display:flex;align-items:center;gap:3px;}
+.sg-sq{width:22px;height:22px;background:#fff;flex-shrink:0;}
+.sg-ci{width:22px;height:22px;border-radius:50%;background:#fff;flex-shrink:0;}
+.hdr-brand{display:flex;flex-direction:column;}
+.hdr-main{font-family:'Fjalla One',sans-serif;font-size:18px;color:#fff;letter-spacing:0.04em;line-height:1;}
+.hdr-sub{font-size:var(--fs-lbl);letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-top:1px;}
+.hdr-nav{display:flex;gap:5px;flex-wrap:wrap;}
+.npill{font-size:var(--fs-lbl);letter-spacing:0.08em;text-transform:uppercase;padding:7px 15px;border-radius:20px;cursor:pointer;border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.65);background:transparent;font-family:inherit;transition:all .2s;}
+.npill.on{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:700;}
+.npill:hover:not(.on){border-color:rgba(255,255,255,0.5);color:#fff;}
 
 /* ── HERO ── */
-.hero {
-  background: var(--ink);
-  color: var(--paper);
-  padding: 52px 40px 44px;
-  position: relative;
-  overflow: hidden;
-}
-.hero::before {
-  content: '';
-  position: absolute; inset: 0;
-  background: radial-gradient(ellipse at 20% 50%, rgba(176,141,87,0.12) 0%, transparent 65%);
-  pointer-events: none;
-}
-.hero-eyebrow { font-size: var(--fs-label); letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
-.hero-title { font-family: 'Fjalla One', sans-serif; font-size: var(--fs-h1); line-height: 1.05; margin-bottom: 16px; letter-spacing: -0.01em; }
-.hero-title em { font-style: italic; color: var(--gold); font-family: 'Calibri', serif; }
-.hero-desc { font-size: var(--fs-body); color: rgba(248,246,241,0.72); max-width: 560px; line-height: 1.7; margin-bottom: 28px; }
-.hero-stats { display: flex; gap: 36px; flex-wrap: wrap; }
-.stat-num { font-family: 'Fjalla One', sans-serif; font-size: var(--fs-stat); color: var(--gold); line-height: 1; }
-.stat-label { font-size: var(--fs-xs); letter-spacing: 0.1em; text-transform: uppercase; color: rgba(248,246,241,0.45); margin-top: 2px; }
+.hero{background:var(--ink);padding:48px 36px 40px;position:relative;overflow:hidden;}
+.hero::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 15% 60%,rgba(176,141,87,.13) 0%,transparent 60%);pointer-events:none;}
+.hero-eye{font-size:var(--fs-lbl);letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.hero-h1{font-family:'Fjalla One',sans-serif;font-size:var(--fs-h1);color:#fff;line-height:1.04;margin-bottom:14px;}
+.hero-h1 em{font-style:italic;color:var(--gold);font-family:'Lato',serif;font-weight:300;}
+.hero-desc{font-size:var(--fs-body);color:rgba(247,245,240,.68);max-width:540px;line-height:1.75;margin-bottom:26px;}
+.hero-stats{display:flex;gap:32px;flex-wrap:wrap;}
+.stat-n{font-family:'Fjalla One',sans-serif;font-size:32px;color:var(--gold);line-height:1;}
+.stat-l{font-size:var(--fs-xs);letter-spacing:.1em;text-transform:uppercase;color:rgba(247,245,240,.4);margin-top:2px;}
 
 /* ── LAYOUT ── */
-.main-layout { display: grid; grid-template-columns: 1fr 370px; gap: 0; min-height: calc(100vh - 195px); }
+.layout{display:grid;grid-template-columns:1fr 370px;min-height:calc(100vh - 180px);}
 
 /* ── LEFT ── */
-.left-panel { padding: 32px 40px; border-right: 1px solid var(--paper3); }
+.lpanel{padding:28px 36px;border-right:1px solid var(--paper3);}
+.sec-lbl{font-size:var(--fs-lbl);letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:700;font-family:'Fjalla One',sans-serif;margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.sec-lbl::after{content:'';flex:1;height:1px;background:var(--paper3);}
 
-.section-label {
-  font-size: var(--fs-label); letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold);
-  font-weight: 700; font-family: 'Fjalla One', sans-serif;
-  margin-bottom: 18px; display: flex; align-items: center; gap: 10px;
-}
-.section-label::after { content: ''; flex: 1; height: 1px; background: var(--paper3); }
+/* Mode switcher */
+.mode-sw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:26px;}
+.mc{border:1px solid var(--paper3);border-radius:var(--rlg);padding:16px;cursor:pointer;transition:all .2s;background:var(--paper);}
+.mc.on{border-color:var(--gold);background:var(--gold-l);}
+.mc:hover:not(.on){border-color:var(--ink3);}
+.mc-ico{font-size:20px;margin-bottom:7px;}
+.mc-title{font-size:var(--fs-sm);font-weight:700;font-family:'Fjalla One',sans-serif;color:var(--ink);}
+.mc-desc{font-size:var(--fs-xs);color:var(--ink3);margin-top:3px;line-height:1.4;}
+.mc.on .mc-desc{color:var(--ink2);}
 
-/* ── MODE CARDS ── */
-.mode-switcher { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 30px; }
-.mode-card {
-  border: 1px solid var(--paper3); border-radius: var(--rlg); padding: 18px;
-  cursor: pointer; transition: all .2s; background: var(--paper);
-}
-.mode-card.active { border-color: var(--gold); background: var(--gold-light); }
-.mode-card:hover:not(.active) { border-color: var(--ink3); }
-.mode-icon { font-size: 22px; margin-bottom: 8px; }
-.mode-title { font-size: var(--fs-body); font-weight: 700; color: var(--ink); font-family: 'Fjalla One', sans-serif; }
-.mode-desc { font-size: var(--fs-sm); color: var(--ink3); margin-top: 4px; line-height: 1.45; }
-.mode-card.active .mode-desc { color: var(--ink2); }
+/* Packages */
+.pkg-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.pkc{border:1px solid var(--paper3);border-radius:var(--rlg);cursor:pointer;transition:all .22s;overflow:hidden;position:relative;background:var(--paper);}
+.pkc.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold);}
+.pkc:hover:not(.on){border-color:var(--ink3);transform:translateY(-1px);box-shadow:0 3px 12px rgba(0,0,0,.07);}
+.pkc-bar{height:4px;}
+.pkc-body{padding:13px 15px;}
+.pkc-title{font-family:'Fjalla One',sans-serif;font-size:17px;color:var(--ink);line-height:1.2;margin-bottom:2px;}
+.pkc-sub{font-size:var(--fs-xs);color:var(--ink3);margin-bottom:9px;}
+.pkc-stops{display:flex;flex-direction:column;gap:3px;margin-bottom:9px;}
+.pkc-stop{font-size:var(--fs-xs);color:var(--ink2);display:flex;align-items:center;gap:5px;}
+.pkc-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.pkc-foot{display:flex;justify-content:space-between;align-items:center;padding-top:9px;border-top:1px solid var(--paper3);}
+.pkc-price{font-size:var(--fs-sm);font-weight:700;color:var(--ink);}
+.pkc-badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;}
+.pkc-chk{position:absolute;top:9px;right:9px;width:20px;height:20px;border-radius:50%;background:var(--gold);display:none;align-items:center;justify-content:center;}
+.pkc.on .pkc-chk{display:flex;}
 
-/* ── PRESET PACKAGES ── */
-.packages-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px; }
-.pkg-card {
-  border: 1px solid var(--paper3); border-radius: var(--rlg);
-  cursor: pointer; transition: all .25s; overflow: hidden; position: relative;
-  background: var(--paper);
-}
-.pkg-card.selected { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
-.pkg-card:hover:not(.selected) { border-color: var(--ink3); transform: translateY(-1px); box-shadow: 0 3px 10px rgba(0,0,0,0.07); }
-.pkg-stripe { height: 4px; }
-.pkg-body { padding: 14px 16px; }
-.pkg-title { font-family: 'Fjalla One', sans-serif; font-size: 18px; color: var(--ink); line-height: 1.2; margin-bottom: 3px; }
-.pkg-nights { font-size: var(--fs-sm); color: var(--ink3); margin-bottom: 10px; }
-.pkg-stops { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
-.pkg-stop { font-size: var(--fs-sm); color: var(--ink2); display: flex; align-items: center; gap: 6px; }
-.pkg-stop-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-.pkg-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid var(--paper3); }
-.pkg-price { font-size: var(--fs-sm); font-weight: 700; color: var(--ink); }
-.pkg-badge { font-size: var(--fs-xs); font-weight: 700; padding: 2px 8px; border-radius: 10px; }
-.pkg-check { position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--gold); display: none; align-items: center; justify-content: center; }
-.pkg-card.selected .pkg-check { display: flex; }
+/* Custom builder */
+.cb{display:none;}
+.cb.vis{display:block;}
+.frow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.fchip{font-size:var(--fs-sm);padding:6px 14px;border-radius:20px;cursor:pointer;border:1px solid var(--paper3);color:var(--ink3);background:var(--paper);transition:all .15s;font-family:inherit;}
+.fchip.on{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+.bc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:500px;overflow-y:auto;padding-right:3px;}
 
-/* ── CUSTOM BUILDER ── */
-.custom-builder { display: none; }
-.custom-builder.visible { display: block; }
+/* Betrieb card */
+.bc{border:1.5px solid var(--paper3);border-radius:var(--rlg);padding:11px 13px;cursor:pointer;transition:all .2s;position:relative;background:var(--paper);display:flex;flex-direction:column;gap:7px;}
+.bc.on{border-color:var(--teal);background:var(--teal-l);}
+.bc:hover:not(.on){border-color:var(--ink3);}
+.bc-top{display:flex;gap:9px;align-items:center;}
+/* Logo container: 40×40 immer, sauber */
+.bc-logo{width:40px;height:40px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:4px;overflow:hidden;}
+.bc-logo svg{width:40px;height:40px;display:block;}
+.bc-name{font-size:var(--fs-sm);font-weight:700;font-family:'Fjalla One',sans-serif;color:var(--ink);line-height:1.25;}
+.bc-loc{font-size:var(--fs-xs);color:var(--ink3);margin-top:1px;}
+.bc-tags{display:flex;gap:4px;flex-wrap:wrap;}
+.btag{font-size:11px;padding:2px 7px;border-radius:6px;}
+.btag-h{background:var(--blue-l);color:var(--blue);}
+.btag-r{background:var(--gold-l);color:#7a5a1e;}
+.btag-e{background:#f0e8f5;color:#5a2e72;}
+.btag-w{background:var(--wine-l);color:var(--wine);}
+.bc-chk{position:absolute;top:9px;right:9px;width:18px;height:18px;border-radius:50%;background:var(--teal);display:none;align-items:center;justify-content:center;}
+.bc.on .bc-chk{display:flex;}
+.bc-nights{display:none;align-items:center;gap:7px;margin-top:2px;}
+.bc.on .bc-nights{display:flex;}
+.nn-lbl{font-size:var(--fs-xs);color:var(--teal);}
+.nn-ctrl{display:flex;align-items:center;gap:6px;}
+.nbtn{width:21px;height:21px;border-radius:50%;border:1.5px solid var(--teal);background:transparent;color:var(--teal);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;line-height:1;}
+.nval{font-size:var(--fs-sm);font-weight:700;color:var(--teal);min-width:14px;text-align:center;}
 
-.filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
-.filter-chip {
-  font-size: var(--fs-sm); padding: 6px 14px; border-radius: 20px; cursor: pointer;
-  border: 1px solid var(--paper3); color: var(--ink3); background: var(--paper); transition: all .15s;
-  font-family: inherit;
-}
-.filter-chip.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+/* Breitschmid section */
+.bh-section{margin-top:28px;border:1px solid var(--wine);border-radius:var(--rlg);overflow:hidden;}
+.bh-header{background:var(--wine);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;}
+.bh-header-ico{font-size:18px;}
+.bh-header-title{font-family:'Fjalla One',sans-serif;font-size:16px;flex:1;}
+.bh-header-sub{font-size:var(--fs-xs);opacity:.75;}
+.bh-toggle-ico{font-size:16px;transition:transform .3s;}
+.bh-toggle-ico.open{transform:rotate(180deg);}
+.bh-body{display:none;padding:14px;background:var(--paper);}
+.bh-body.vis{display:block;}
+.bh-desc{font-size:var(--fs-xs);color:var(--ink3);margin-bottom:12px;line-height:1.5;}
+.bh-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.bhc{border:1px solid var(--wine-l);border-radius:var(--r);padding:9px 11px;cursor:pointer;transition:all .15s;background:var(--paper);display:flex;gap:8px;align-items:flex-start;position:relative;}
+.bhc.on{border-color:var(--wine);background:var(--wine-l);}
+.bhc-ico{font-size:18px;flex-shrink:0;margin-top:1px;}
+.bhc-name{font-size:var(--fs-sm);font-weight:700;font-family:'Fjalla One',sans-serif;color:var(--ink);line-height:1.25;}
+.bhc-loc{font-size:var(--fs-xs);color:var(--ink3);margin-top:1px;}
+.bhc-tag{font-size:10px;padding:1px 6px;border-radius:5px;background:var(--wine-l);color:var(--wine);margin-top:3px;display:inline-block;}
+.bhc-chk{position:absolute;top:7px;right:7px;width:16px;height:16px;border-radius:50%;background:var(--wine);display:none;align-items:center;justify-content:center;}
+.bhc.on .bhc-chk{display:flex;}
 
-.betriebe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; max-height: 520px; overflow-y: auto; padding-right: 4px; }
+/* Travel pass */
+.tp-box{border:1.5px solid var(--paper3);border-radius:var(--rlg);padding:15px;margin-top:20px;cursor:pointer;transition:all .2s;display:flex;gap:13px;align-items:center;}
+.tp-box.on{border-color:var(--blue);background:var(--blue-l);}
+.tp-ico{font-size:26px;flex-shrink:0;}
+.tp-title{font-size:var(--fs-sm);font-weight:700;font-family:'Fjalla One',sans-serif;color:var(--ink);}
+.tp-desc{font-size:var(--fs-xs);color:var(--ink3);margin-top:2px;line-height:1.4;}
+.tp-box.on .tp-desc{color:var(--blue);}
+.tog{width:37px;height:21px;border-radius:11px;background:var(--paper3);flex-shrink:0;position:relative;transition:background .2s;}
+.tog.on{background:var(--blue);}
+.tog::after{content:'';position:absolute;top:2.5px;left:2.5px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s;}
+.tog.on::after{transform:translateX(16px);}
 
-/* ── BETRIEB CARD mit Logo ── */
-.bc {
-  border: 1.5px solid var(--paper3); border-radius: var(--rlg); padding: 12px 14px;
-  cursor: pointer; transition: all .2s; position: relative; background: var(--paper);
-  display: flex; flex-direction: column; gap: 8px;
-}
-.bc.selected { border-color: var(--teal); background: var(--teal-light); }
-.bc:hover:not(.selected) { border-color: var(--ink3); }
-.bc-top { display: flex; gap: 10px; align-items: center; }
-.bc-logo { width: 42px; height: 42px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-.bc-logo svg { width: 100%; height: 100%; }
-.bc-logo img { width: 100%; height: 100%; object-fit: contain; }
-.bc-info { flex: 1; min-width: 0; }
-.bc-name { font-size: var(--fs-sm); font-weight: 700; color: var(--ink); line-height: 1.25; font-family: 'Fjalla One', sans-serif; }
-.bc-loc { font-size: var(--fs-xs); color: var(--ink3); margin-top: 1px; }
-.bc-tags { display: flex; gap: 4px; flex-wrap: wrap; }
-.btag { font-size: var(--fs-xs); padding: 2px 7px; border-radius: 6px; }
-.btag-hotel { background: var(--blue-light); color: var(--blue); }
-.btag-rest { background: var(--gold-light); color: #7a5a1e; }
-.btag-event { background: #f0e8f5; color: #5a2e72; }
-.bc-check { position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 50%; background: var(--teal); display: none; align-items: center; justify-content: center; }
-.bc.selected .bc-check { display: flex; }
-.bc-nights { display: none; align-items: center; gap: 8px; margin-top: 4px; }
-.bc.selected .bc-nights { display: flex; }
-.bc-nights-label { font-size: var(--fs-xs); color: var(--teal); }
-.nights-ctrl { display: flex; align-items: center; gap: 8px; }
-.nbtn { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--teal); background: transparent; color: var(--teal); font-size: 16px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: inherit; }
-.nval { font-size: var(--fs-sm); font-weight: 700; color: var(--teal); min-width: 16px; text-align: center; }
+/* Extras — +3pt vs vorher (now 16px body, xs=13px) */
+.ex-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:14px;}
+.exitem{border:1px solid var(--paper3);border-radius:var(--r);padding:11px 13px;cursor:pointer;transition:all .15s;display:flex;gap:9px;align-items:flex-start;}
+.exitem.on{border-color:var(--teal);background:var(--teal-l);}
+.excb{width:17px;height:17px;border-radius:3px;border:1.5px solid var(--paper3);flex-shrink:0;margin-top:2px;transition:all .15s;display:flex;align-items:center;justify-content:center;}
+.exitem.on .excb{background:var(--teal);border-color:var(--teal);}
+/* EXTRAS LABEL: 16px = body (war vorher 14px xs) */
+.exlbl{font-size:var(--fs-body);color:var(--ink2);line-height:1.4;}
+.exlbl small{font-size:var(--fs-sm);color:var(--ink3);}
 
-/* ── ADDON TRAVEL PASS ── */
-.addon-box {
-  border: 1.5px solid var(--paper3); border-radius: var(--rlg); padding: 16px;
-  margin-top: 24px; cursor: pointer; transition: all .2s; display: flex; gap: 14px; align-items: center;
-}
-.addon-box.active { border-color: var(--blue); background: var(--blue-light); }
-.addon-icon { font-size: 28px; flex-shrink: 0; }
-.addon-body { flex: 1; }
-.addon-title { font-size: var(--fs-body); font-weight: 700; color: var(--ink); font-family: 'Fjalla One', sans-serif; }
-.addon-desc { font-size: var(--fs-sm); color: var(--ink3); margin-top: 3px; line-height: 1.45; }
-.addon-box.active .addon-desc { color: var(--blue); }
-.toggle-track { width: 38px; height: 22px; border-radius: 11px; background: var(--paper3); flex-shrink: 0; position: relative; transition: background .2s; }
-.toggle-track.on { background: var(--blue); }
-.toggle-track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
-.toggle-track.on::after { transform: translateX(16px); }
+/* ── RIGHT PANEL — Karte + Summary ── */
+.rpanel{display:flex;flex-direction:column;background:#fff;position:sticky;top:58px;height:calc(100vh - 58px);overflow:hidden;}
 
-/* ── EXTRAS ── */
-.extras-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
-.extra-item {
-  border: 1px solid var(--paper3); border-radius: var(--r); padding: 10px 12px;
-  cursor: pointer; transition: all .15s; display: flex; gap: 9px; align-items: flex-start;
-}
-.extra-item.active { border-color: var(--teal); background: var(--teal-light); }
-.extra-cb { width: 16px; height: 16px; border-radius: 3px; border: 1.5px solid var(--paper3); flex-shrink: 0; margin-top: 2px; transition: all .15s; display: flex; align-items: center; justify-content: center; }
-.extra-item.active .extra-cb { background: var(--teal); border-color: var(--teal); }
-.extra-label { font-size: var(--fs-sm); color: var(--ink2); line-height: 1.4; }
+/* MAP */
+#map{height:320px;width:100%;flex-shrink:0;z-index:1;}
 
-/* ── RIGHT PANEL ── */
-.right-panel {
-  background: var(--ink);
-  color: var(--paper);
-  padding: 32px 28px;
-  position: sticky; top: 62px;
-  height: calc(100vh - 62px);
-  overflow-y: auto;
-  display: flex; flex-direction: column;
-}
-.sum-title { font-family: 'Fjalla One', sans-serif; font-size: var(--fs-h2); color: #fff; margin-bottom: 4px; }
-.sum-sub { font-size: var(--fs-label); color: rgba(248,246,241,0.4); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 22px; }
+/* Custom Leaflet marker */
+.sg-marker{width:36px;height:36px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);overflow:hidden;display:flex;align-items:center;justify-content:center;background:#1a1a18;}
+.sg-marker svg{width:32px;height:32px;}
 
-.group-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
-.g-input label { font-size: var(--fs-label); letter-spacing: 0.12em; text-transform: uppercase; color: rgba(248,246,241,0.4); display: block; margin-bottom: 5px; }
-.g-input input, .g-input select {
-  width: 100%; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
-  border-radius: var(--r); padding: 9px 11px; color: var(--paper); font-size: var(--fs-sm);
-  font-family: inherit; outline: none; transition: border .2s;
-}
-.g-input input:focus, .g-input select:focus { border-color: var(--gold); }
-.g-input select option { background: #111110; }
+/* Summary */
+.sum-panel{flex:1;overflow-y:auto;padding:20px 24px;background:var(--ink);color:var(--paper);}
+.sum-h{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;}
+.sum-title{font-family:'Fjalla One',sans-serif;font-size:20px;color:#fff;}
+.sum-sub{font-size:var(--fs-lbl);color:rgba(247,245,240,.38);letter-spacing:.1em;text-transform:uppercase;margin-top:2px;}
 
-.sum-section { margin-bottom: 18px; }
-.sum-sec-title { font-size: var(--fs-label); letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; font-family: 'Fjalla One', sans-serif; }
-.sum-item { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
-.sum-item:last-child { border-bottom: none; }
-.sum-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 7px; }
-.sum-name { font-size: var(--fs-sm); color: rgba(248,246,241,0.9); flex: 1; }
-.sum-detail { font-size: var(--fs-xs); color: rgba(248,246,241,0.4); margin-top: 1px; }
-.sum-price { font-size: var(--fs-sm); color: rgba(248,246,241,0.6); flex-shrink: 0; }
+.grp-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;}
+.gi label{font-size:var(--fs-lbl);letter-spacing:.12em;text-transform:uppercase;color:rgba(247,245,240,.38);display:block;margin-bottom:4px;}
+.gi input,.gi select{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:var(--r);padding:8px 10px;color:var(--paper);font-size:var(--fs-sm);font-family:inherit;outline:none;transition:border .2s;}
+.gi input:focus,.gi select:focus{border-color:var(--gold);}
+.gi select option{background:#141412;}
 
-.empty-state { text-align: center; padding: 36px 0; }
-.empty-icon { font-size: 36px; margin-bottom: 12px; opacity: 0.35; }
-.empty-text { font-size: var(--fs-sm); color: rgba(248,246,241,0.28); line-height: 1.6; }
+.sum-sec-lbl{font-size:var(--fs-lbl);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-family:'Fjalla One',sans-serif;margin:12px 0 8px;}
+.sum-item{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);}
+.sum-item:last-child{border-bottom:none;}
+.sum-d{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:6px;}
+.sum-n{font-size:var(--fs-sm);color:rgba(247,245,240,.88);flex:1;}
+.sum-det{font-size:var(--fs-xs);color:rgba(247,245,240,.38);margin-top:1px;}
+.sum-p{font-size:var(--fs-sm);color:rgba(247,245,240,.55);flex-shrink:0;}
 
-.sum-divider { height: 1px; background: rgba(255,255,255,0.1); margin: 16px 0; }
+.empty-s{text-align:center;padding:28px 0;}
+.empty-ico{font-size:30px;opacity:.3;margin-bottom:10px;}
+.empty-t{font-size:var(--fs-sm);color:rgba(247,245,240,.26);line-height:1.6;}
 
-.pr-row { display: flex; justify-content: space-between; padding: 5px 0; }
-.pr-label { font-size: var(--fs-sm); color: rgba(248,246,241,0.5); }
-.pr-val { font-size: var(--fs-sm); color: rgba(248,246,241,0.7); }
-.pr-total { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; margin-top: 8px; border-top: 1px solid rgba(255,255,255,0.15); }
-.pr-total-label { font-size: var(--fs-sm); color: rgba(248,246,241,0.7); }
-.pr-total-val { font-family: 'Fjalla One', sans-serif; font-size: 30px; color: var(--gold); }
-.pr-note { font-size: var(--fs-xs); color: rgba(248,246,241,0.28); margin-top: 4px; text-align: right; }
+.sdiv{height:1px;background:rgba(255,255,255,.1);margin:12px 0;}
+.pr-row{display:flex;justify-content:space-between;padding:4px 0;}
+.pr-lbl{font-size:var(--fs-sm);color:rgba(247,245,240,.45);}
+.pr-val{font-size:var(--fs-sm);color:rgba(247,245,240,.65);}
+.pr-total{display:flex;justify-content:space-between;align-items:center;padding-top:12px;margin-top:8px;border-top:1px solid rgba(255,255,255,.14);}
+.pr-tot-lbl{font-size:var(--fs-sm);color:rgba(247,245,240,.6);}
+.pr-tot-val{font-family:'Fjalla One',sans-serif;font-size:28px;color:var(--gold);}
+.pr-note{font-size:var(--fs-xs);color:rgba(247,245,240,.25);margin-top:3px;text-align:right;}
+.tp-tag{display:flex;align-items:center;gap:7px;padding:8px 10px;background:rgba(26,61,108,.35);border-radius:var(--r);margin-bottom:7px;}
+.tp-t{font-size:var(--fs-sm);color:#90badf;}
+.tp-pr{font-size:var(--fs-sm);color:#90badf;margin-left:auto;}
 
-.tp-tag { display: flex; align-items: center; gap: 7px; padding: 9px 11px; background: rgba(27,61,107,0.35); border-radius: var(--r); margin-bottom: 8px; }
-.tp-text { font-size: var(--fs-sm); color: #90badf; }
-.tp-price { font-size: var(--fs-sm); color: #90badf; margin-left: auto; }
-
-/* CTA */
-.cta-section { margin-top: auto; padding-top: 20px; }
-.cta-btn {
-  width: 100%; padding: 15px; border-radius: var(--rlg); border: none; cursor: pointer;
-  font-family: 'Fjalla One', sans-serif; font-size: var(--fs-body); letter-spacing: 0.06em;
-  transition: all .2s;
-}
-.cta-primary { background: var(--gold); color: var(--ink); }
-.cta-primary:hover { background: #c4a06a; }
-.cta-primary:disabled { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.28); cursor: not-allowed; }
-.cta-secondary { background: transparent; border: 1px solid rgba(255,255,255,0.2) !important; border: none; color: rgba(255,255,255,0.55); margin-top: 9px; font-size: var(--fs-sm); font-family: inherit; }
-.cta-secondary:hover { color: rgba(255,255,255,0.9); }
+.cta-area{padding:14px 24px 18px;background:var(--ink);border-top:1px solid rgba(255,255,255,.08);}
+.ctabtn{width:100%;padding:14px;border-radius:var(--rlg);border:none;cursor:pointer;font-family:'Fjalla One',sans-serif;font-size:var(--fs-body);letter-spacing:.05em;transition:all .2s;}
+.cta-pri{background:var(--gold);color:var(--ink);}
+.cta-pri:hover{background:#c4a06a;}
+.cta-pri:disabled{background:rgba(255,255,255,.1);color:rgba(255,255,255,.25);cursor:not-allowed;}
+.cta-sec{background:transparent;border:1px solid rgba(255,255,255,.18)!important;border:none;color:rgba(255,255,255,.5);margin-top:7px;font-size:var(--fs-sm);font-family:inherit;}
+.cta-sec:hover{color:rgba(255,255,255,.85);}
 
 /* ── MODAL ── */
-.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 200; display: none; align-items: center; justify-content: center; }
-.modal-overlay.visible { display: flex; }
-.modal { background: var(--paper); border-radius: 14px; width: 540px; max-width: 95vw; max-height: 88vh; overflow-y: auto; padding: 38px; }
-.modal-hdr { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
-.modal-title { font-family: 'Fjalla One', sans-serif; font-size: 28px; color: var(--ink); }
-.modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--ink3); line-height: 1; }
-.modal-sumlist { background: var(--paper2); border-radius: var(--rlg); padding: 16px; margin-bottom: 24px; }
-.modal-si { display: flex; justify-content: space-between; padding: 7px 0; font-size: var(--fs-sm); border-bottom: 1px solid var(--paper3); }
-.modal-si:last-child { border-bottom: none; font-weight: 700; }
-.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
-.fg { display: flex; flex-direction: column; gap: 5px; }
-.fg.full { grid-column: 1 / -1; }
-.fg label { font-size: var(--fs-label); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink3); }
-.fg input, .fg select, .fg textarea {
-  border: 1px solid var(--paper3); border-radius: var(--r); padding: 11px 13px;
-  font-family: inherit; font-size: var(--fs-sm); color: var(--ink); background: var(--paper); outline: none; transition: border .2s;
-}
-.fg input:focus, .fg select:focus, .fg textarea:focus { border-color: var(--gold); }
-.fg textarea { resize: vertical; min-height: 84px; }
-.form-note { font-size: var(--fs-sm); color: var(--ink3); margin-bottom: 22px; line-height: 1.6; }
-.modal-cta { width: 100%; padding: 15px; background: var(--ink); color: var(--paper); border: none; border-radius: var(--rlg); cursor: pointer; font-family: 'Fjalla One', sans-serif; font-size: var(--fs-body); letter-spacing: 0.05em; transition: background .2s; }
-.modal-cta:hover { background: #2a2a25; }
-.success-state { text-align: center; padding: 24px 0; }
-.success-icon { font-size: 52px; margin-bottom: 14px; }
-.success-title { font-family: 'Fjalla One', sans-serif; font-size: 28px; color: var(--ink); margin-bottom: 10px; }
-.success-desc { font-size: var(--fs-body); color: var(--ink3); line-height: 1.7; }
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:300;display:none;align-items:center;justify-content:center;}
+.ov.vis{display:flex;}
+.mdl{background:var(--paper);border-radius:14px;width:540px;max-width:95vw;max-height:88vh;overflow-y:auto;padding:36px;}
+.mdl-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;}
+.mdl-title{font-family:'Fjalla One',sans-serif;font-size:27px;color:var(--ink);}
+.mdl-x{background:none;border:none;font-size:20px;cursor:pointer;color:var(--ink3);}
+.mdl-sum{background:var(--paper2);border-radius:var(--rlg);padding:14px;margin-bottom:22px;}
+.mdl-si{display:flex;justify-content:space-between;padding:6px 0;font-size:var(--fs-sm);border-bottom:1px solid var(--paper3);}
+.mdl-si:last-child{border-bottom:none;font-weight:700;}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.fg{display:flex;flex-direction:column;gap:4px;}
+.fg.full{grid-column:1/-1;}
+.fg label{font-size:var(--fs-lbl);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);}
+.fg input,.fg select,.fg textarea{border:1px solid var(--paper3);border-radius:var(--r);padding:10px 12px;font-family:inherit;font-size:var(--fs-sm);color:var(--ink);background:var(--paper);outline:none;transition:border .2s;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--gold);}
+.fg textarea{resize:vertical;min-height:80px;}
+.fnote{font-size:var(--fs-sm);color:var(--ink3);margin-bottom:20px;line-height:1.6;}
+.mdl-cta{width:100%;padding:14px;background:var(--ink);color:var(--paper);border:none;border-radius:var(--rlg);cursor:pointer;font-family:'Fjalla One',sans-serif;font-size:var(--fs-body);letter-spacing:.05em;transition:background .2s;}
+.mdl-cta:hover{background:#242420;}
+.ok-s{text-align:center;padding:20px 0;}
+.ok-ico{font-size:48px;margin-bottom:12px;}
+.ok-title{font-family:'Fjalla One',sans-serif;font-size:26px;color:var(--ink);margin-bottom:8px;}
+.ok-desc{font-size:var(--fs-body);color:var(--ink3);line-height:1.7;}
 
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--paper3); border-radius: 2px; }
-
-@media (max-width: 900px) {
-  .main-layout { grid-template-columns: 1fr; }
-  .right-panel { position: static; height: auto; }
-  .hero { padding: 36px 20px 28px; }
-  .hero-title { font-size: 34px; }
-  .left-panel { padding: 24px 20px; }
-  .site-header { padding: 14px 20px; }
+@media(max-width:920px){
+  .layout{grid-template-columns:1fr;}
+  .rpanel{position:static;height:auto;}
+  #map{height:260px;}
+  .sum-panel{max-height:none;}
+  .hero{padding:36px 20px 28px;}
+  .hero-h1{font-size:32px;}
+  .lpanel{padding:22px 18px;}
+  .hdr{padding:12px 18px;}
 }
 </style>
 </head>
 <body>
 
-<!-- ── HEADER ── -->
-<header class="site-header">
-  <div class="logo">
-    <!-- Sinnvoll Logo: Quadrat + Kreis (Markenhandbuch) -->
-    <svg width="44" height="28" viewBox="0 0 44 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect x="0" y="0" width="26" height="26" fill="white"/>
-      <circle cx="34" cy="13" r="10" fill="white"/>
-    </svg>
-    <div class="logo-text">
-      <span class="logo-main">Sinnvoll Gastro</span>
-      <span class="logo-sub">Group Experiences</span>
+<!-- HEADER -->
+<header class="hdr">
+  <div class="hdr-logo">
+    <div class="sg-logo">
+      <div class="sg-sq"></div>
+      <div class="sg-ci"></div>
+    </div>
+    <div class="hdr-brand">
+      <span class="hdr-main">Sinnvoll Gastro</span>
+      <span class="hdr-sub">Group Experiences</span>
     </div>
   </div>
-  <nav class="header-nav">
-    <button class="nav-pill active" onclick="setView('packages')">Pakete</button>
-    <button class="nav-pill" onclick="setView('custom')">Selbst zusammenstellen</button>
-    <button class="nav-pill" onclick="setView('betriebe')">Alle Betriebe</button>
+  <nav class="hdr-nav">
+    <button class="npill on" onclick="setView('packages')">Pakete</button>
+    <button class="npill" onclick="setView('custom')">Selbst zusammenstellen</button>
+    <button class="npill" onclick="setView('betriebe')">Alle Betriebe</button>
   </nav>
 </header>
 
-<!-- ── HERO ── -->
+<!-- HERO -->
 <div class="hero">
-  <p class="hero-eyebrow">Zentralschweiz · Berner Oberland · 16 Betriebe</p>
-  <h1 class="hero-title">Gastronomie mit<br><em>Leib und Seele.</em></h1>
-  <p class="hero-desc">Stellen Sie Ihr massgeschneidertes Gruppenpaket zusammen — aus unseren Hotels, Restaurants und Eventlocations. Kuratiertes Paket wählen oder eigene Reise bauen. Eine Anfrage, eine Ansprechperson.</p>
+  <p class="hero-eye">Zentralschweiz · Berner Oberland · 16 Betriebe</p>
+  <h1 class="hero-h1">Gastronomie mit<br><em>Leib und Seele.</em></h1>
+  <p class="hero-desc">Stell dein massgeschneidertes Gruppenpaket zusammen — aus unseren Hotels, Restaurants und Eventlocations. Wähle ein kuratiertes Paket oder bau deine eigene Reise. Eine Anfrage, eine Ansprechperson.</p>
   <div class="hero-stats">
-    <div class="stat"><div class="stat-num">16</div><div class="stat-label">Betriebe</div></div>
-    <div class="stat"><div class="stat-num">3</div><div class="stat-label">Kantone</div></div>
-    <div class="stat"><div class="stat-num">5</div><div class="stat-label">Hotels</div></div>
-    <div class="stat"><div class="stat-num">260</div><div class="stat-label">Mitarbeitende</div></div>
+    <div class="stat"><div class="stat-n">16</div><div class="stat-l">Sinnvoll-Betriebe</div></div>
+    <div class="stat"><div class="stat-n">3</div><div class="stat-l">Kantone</div></div>
+    <div class="stat"><div class="stat-n">5</div><div class="stat-l">Hotels</div></div>
+    <div class="stat"><div class="stat-n">1</div><div class="stat-l">Ansprechperson</div></div>
   </div>
 </div>
 
-<!-- ── MAIN ── -->
-<div class="main-layout">
+<!-- MAIN -->
+<div class="layout">
 
   <!-- LEFT -->
-  <div class="left-panel">
+  <div class="lpanel">
 
-    <p class="section-label">Planungsmodus</p>
-    <div class="mode-switcher">
-      <div class="mode-card active" id="mode-preset" onclick="switchMode('preset')">
-        <div class="mode-icon">✦</div>
-        <div class="mode-title">Kuratiertes Paket</div>
-        <div class="mode-desc">Vom Team kuratierte Reisen mit optimaler Routenführung und Synergien</div>
+    <p class="sec-lbl">Planungsmodus</p>
+    <div class="mode-sw">
+      <div class="mc on" id="mc-preset" onclick="switchMode('preset')">
+        <div class="mc-ico">✦</div>
+        <div class="mc-title">Kuratiertes Paket</div>
+        <div class="mc-desc">Vom Team kuratierte Reisen mit optimaler Route und Synergien zwischen den Betrieben</div>
       </div>
-      <div class="mode-card" id="mode-custom" onclick="switchMode('custom')">
-        <div class="mode-icon">◈</div>
-        <div class="mode-title">Eigene Reise bauen</div>
-        <div class="mode-desc">Betriebe frei kombinieren, Nächte und Extras selbst bestimmen</div>
+      <div class="mc" id="mc-custom" onclick="switchMode('custom')">
+        <div class="mc-ico">◈</div>
+        <div class="mc-title">Eigene Reise bauen</div>
+        <div class="mc-desc">Betriebe frei kombinieren, Nächte und Extras nach deinen Wünschen zusammenstellen</div>
       </div>
     </div>
 
     <!-- PRESET -->
-    <div id="preset-section">
-      <p class="section-label">Kuratierte Pakete</p>
-      <div class="packages-grid" id="pkg-grid"></div>
+    <div id="preset-sec">
+      <p class="sec-lbl">Kuratierte Pakete</p>
+      <div class="pkg-grid" id="pkg-grid"></div>
     </div>
 
     <!-- CUSTOM -->
-    <div class="custom-builder" id="custom-section">
-      <p class="section-label">Betriebe wählen</p>
-      <div class="filter-row">
-        <div class="filter-chip active" onclick="filterB('all',this)">Alle</div>
-        <div class="filter-chip" onclick="filterB('hotel',this)">Hotels</div>
-        <div class="filter-chip" onclick="filterB('restaurant',this)">Restaurants</div>
-        <div class="filter-chip" onclick="filterB('event',this)">Events</div>
-        <div class="filter-chip" onclick="filterB('luzern',this)">Luzern</div>
-        <div class="filter-chip" onclick="filterB('berg',this)">Berg</div>
+    <div class="cb" id="custom-sec">
+      <p class="sec-lbl">Betriebe wählen</p>
+      <div class="frow">
+        <div class="fchip on" onclick="filterB('all',this)">Alle</div>
+        <div class="fchip" onclick="filterB('hotel',this)">Hotels</div>
+        <div class="fchip" onclick="filterB('restaurant',this)">Restaurants</div>
+        <div class="fchip" onclick="filterB('event',this)">Events</div>
+        <div class="fchip" onclick="filterB('luzern',this)">Luzern</div>
+        <div class="fchip" onclick="filterB('berg',this)">Berg</div>
       </div>
-      <div class="betriebe-grid" id="bc-grid"></div>
+      <div class="bc-grid" id="bc-grid"></div>
+    </div>
+
+    <!-- BREITSCHMID-HEINIGER -->
+    <div class="bh-section">
+      <div class="bh-header" onclick="toggleBH()">
+        <div class="bh-header-ico">🍷</div>
+        <div style="flex:1">
+          <div class="bh-header-title">Breitschmid-Heiniger Weinwelt</div>
+          <div class="bh-header-sub">Bioweingut Sitenrain · Tenuta Palmeri · Enoteken · Casa Palmeri</div>
+        </div>
+        <div class="bh-toggle-ico" id="bh-ico">▼</div>
+      </div>
+      <div class="bh-body" id="bh-body">
+        <p class="bh-desc">Die Breitschmid-Heiniger Gruppe umfasst Bioweinbau in der Schweiz und Sizilien sowie exklusive Unterkünfte in Italien — ideale Ergänzung für Wein- & Genussreisen oder als Premium-Add-on zu deinem Sinnvoll-Paket.</p>
+        <div class="bh-grid" id="bh-grid"></div>
+      </div>
     </div>
 
     <!-- TRAVEL PASS -->
-    <div class="addon-box" id="tp-box" onclick="toggleTP()">
-      <div class="addon-icon">🎫</div>
-      <div class="addon-body">
-        <div class="addon-title">Lucerne Travel Pass</div>
-        <div class="addon-desc">Freie Fahrt auf Schiff, Rigi, Sörenberg, Marbachegg, SBB & PostAuto. 4 Tage CHF 265.– / Person. Hotel Alpenblick = offizielle Verkaufsstelle.</div>
+    <div class="tp-box" id="tp-box" onclick="toggleTP()">
+      <div class="tp-ico">🎫</div>
+      <div style="flex:1">
+        <div class="tp-title">Lucerne Travel Pass hinzufügen</div>
+        <div class="tp-desc">Freie Fahrt auf Schiff, Rigi, Sörenberg, Marbachegg, SBB & PostAuto. 4 Tage CHF 265.– / Person. Hotel Alpenblick ist offizielle Verkaufsstelle.</div>
       </div>
-      <div class="toggle-track" id="tp-toggle"></div>
+      <div class="tog" id="tp-tog"></div>
     </div>
 
     <!-- EXTRAS -->
-    <p class="section-label" style="margin-top:26px">Extras & Ergänzungen</p>
-    <div class="extras-grid" id="extras-grid"></div>
+    <p class="sec-lbl" style="margin-top:24px">Extras & Ergänzungen</p>
+    <div class="ex-grid" id="ex-grid"></div>
 
   </div>
 
-  <!-- RIGHT -->
-  <div class="right-panel">
-    <h2 class="sum-title">Ihre Reise</h2>
-    <p class="sum-sub">Zusammenfassung</p>
-
-    <div class="group-row">
-      <div class="g-input">
-        <label>Personen</label>
-        <input type="number" id="g-persons" value="10" min="1" max="500" oninput="updateSum()">
+  <!-- RIGHT: MAP + SUMMARY -->
+  <div class="rpanel">
+    <div id="map"></div>
+    <div class="sum-panel">
+      <div class="sum-h">
+        <div>
+          <div class="sum-title">Deine Reise</div>
+          <div class="sum-sub">Zusammenfassung</div>
+        </div>
       </div>
-      <div class="g-input">
-        <label>Reiseart</label>
-        <select id="g-type" onchange="updateSum()">
-          <option>Gruppe / Incentive</option>
-          <option>Individuell (FIT)</option>
-          <option>Touroperator (B2B)</option>
-          <option>Firmenevent (MICE)</option>
-          <option>Presse / FAM Trip</option>
-        </select>
+      <div class="grp-row">
+        <div class="gi">
+          <label>Personen</label>
+          <input type="number" id="g-pers" value="1" min="1" max="500" oninput="updateSum()">
+        </div>
+        <div class="gi">
+          <label>Reiseart</label>
+          <select id="g-type" onchange="updateSum()">
+            <option>Individuell (FIT)</option>
+            <option>Gruppe / Incentive</option>
+            <option>Touroperator (B2B)</option>
+            <option>Firmenevent (MICE)</option>
+            <option>Presse / FAM Trip</option>
+          </select>
+        </div>
+      </div>
+      <div id="sum-content">
+        <div class="empty-s">
+          <div class="empty-ico">○</div>
+          <div class="empty-t">Wähle ein Paket oder<br>stell deine Reise zusammen</div>
+        </div>
       </div>
     </div>
-
-    <div id="sum-content">
-      <div class="empty-state">
-        <div class="empty-icon">○</div>
-        <div class="empty-text">Wählen Sie ein Paket oder<br>stellen Sie Ihre Reise zusammen</div>
-      </div>
-    </div>
-
-    <div class="cta-section">
-      <button class="cta-btn cta-primary" id="cta-btn" onclick="openModal()" disabled>Unverbindliche Anfrage →</button>
-      <button class="cta-btn cta-secondary" onclick="alert('PDF-Export steht in der Produktionsversion zur Verfügung.')">⬇ Als PDF exportieren</button>
+    <div class="cta-area">
+      <button class="ctabtn cta-pri" id="cta-btn" onclick="openModal()" disabled>Unverbindliche Anfrage senden →</button>
+      <button class="ctabtn cta-sec" onclick="alert('PDF-Export steht in der Produktionsversion zur Verfügung.')">⬇ Als PDF exportieren</button>
     </div>
   </div>
 </div>
 
-<!-- ── MODAL ── -->
-<div class="modal-overlay" id="modal">
-  <div class="modal">
+<!-- MODAL -->
+<div class="ov" id="modal">
+  <div class="mdl">
     <div id="modal-inner">
-      <div class="modal-hdr">
-        <h3 class="modal-title">Anfrage absenden</h3>
-        <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="mdl-hdr">
+        <h3 class="mdl-title">Anfrage absenden</h3>
+        <button class="mdl-x" onclick="closeModal()">✕</button>
       </div>
-      <div class="modal-sumlist" id="modal-sumlist"></div>
-      <div class="form-row">
+      <div class="mdl-sum" id="mdl-sum"></div>
+      <div class="fgrid">
         <div class="fg"><label>Vorname *</label><input type="text" placeholder="Max"></div>
         <div class="fg"><label>Nachname *</label><input type="text" placeholder="Muster"></div>
         <div class="fg"><label>E-Mail *</label><input type="email" placeholder="max@firma.ch"></div>
         <div class="fg"><label>Telefon</label><input type="tel" placeholder="+41 79 000 00 00"></div>
-        <div class="fg"><label>Firma</label><input type="text" placeholder="Muster AG"></div>
+        <div class="fg"><label>Firma / Organisation</label><input type="text" placeholder="Muster AG"></div>
         <div class="fg"><label>Wunschtermin</label><input type="date"></div>
-        <div class="fg full"><label>Besondere Wünsche</label><textarea placeholder="Vegetarische Optionen, Barrierefreiheit, Seminarraum, Gruppenrabatt..."></textarea></div>
+        <div class="fg full"><label>Besondere Wünsche</label><textarea placeholder="Vegetarische Optionen, Barrierefreiheit, Seminarraum, Allergien, Kinderprogramm..."></textarea></div>
       </div>
-      <p class="form-note">Wir melden uns innerhalb von 24 Stunden mit einem massgeschneiderten Angebot. Kein Commitment, keine Gebühren.</p>
-      <button class="modal-cta" onclick="submitForm()">Anfrage absenden →</button>
+      <p class="fnote">Wir melden uns innerhalb von 24 Stunden mit einem massgeschneiderten Angebot. Kein Commitment, keine Gebühren — versprochen.</p>
+      <button class="mdl-cta" onclick="submitForm()">Anfrage absenden →</button>
     </div>
   </div>
 </div>
 
 <script>
-// ─── LOGO SVGs (aus Markenhandbuch, alle quadratisch/rund) ────────────────────
+// ═══════════════════════════════════════════════════════
+// LOGO SYSTEM — alle 40×40, sauber quadratisch oder rund
+// Quadrat = Hotel/Restaurant mit Ecken | Rund = Kreis-Logos
+// ═══════════════════════════════════════════════════════
+function makeLogo(type, color, text1, text2, shape) {
+  const r = shape === 'round' ? 'rx="20"' : 'rx="3"';
+  return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+    <rect width="40" height="40" fill="${color}" ${shape==='round'?'rx="20"':'rx="3"'}/>
+    <text x="20" y="${text2?'17':'22'}" text-anchor="middle" font-family="'Fjalla One',sans-serif" font-size="8" fill="white" font-weight="bold">${text1}</text>
+    ${text2?`<text x="20" y="27" text-anchor="middle" font-family="'Fjalla One',sans-serif" font-size="${text2.length>6?'7':'8'}" fill="rgba(255,255,255,0.75)">${text2}</text>`:''}
+  </svg>`;
+}
+
 const LOGOS = {
-  alpenblick: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="80" fill="#1a1a18"/><text x="40" y="28" text-anchor="middle" font-family="serif" font-size="9" fill="white" font-weight="bold">ALPENBLICK</text><text x="40" y="38" text-anchor="middle" font-family="sans-serif" font-size="7" fill="#b08d57">WEGGIS</text><polygon points="40,10 55,45 25,45" fill="none" stroke="white" stroke-width="1.5"/><circle cx="40" cy="52" r="4" fill="white"/></svg>`,
-  ferus: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="80" fill="#1a1a18" rx="40"/><text x="40" y="38" text-anchor="middle" font-family="serif" font-size="18" fill="white" font-weight="bold" font-style="italic">fe</text><text x="53" y="38" text-anchor="middle" font-family="sans-serif" font-size="18" fill="white" font-weight="900">RUS</text><text x="40" y="52" text-anchor="middle" font-family="sans-serif" font-size="6" fill="#b08d57" letter-spacing="2">HOTEL RESTAURANT</text></svg>`,
-  kaiserstuhl: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="39" fill="#1a1a18" stroke="#b08d57" stroke-width="1"/><text x="40" y="30" text-anchor="middle" font-family="sans-serif" font-size="7" fill="#b08d57" letter-spacing="1.5">KAISERSTUHL</text><rect x="30" y="34" width="20" height="14" fill="none" stroke="white" stroke-width="1.5"/><line x1="40" y1="34" x2="40" y2="48" stroke="white" stroke-width="1"/><text x="40" y="58" text-anchor="middle" font-family="sans-serif" font-size="5.5" fill="white" letter-spacing="1">HOTEL &amp; RESTAURANT</text></svg>`,
-  wetterhorn: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="39" fill="#1a1a18" stroke="white" stroke-width="1"/><text x="40" y="24" text-anchor="middle" font-family="sans-serif" font-size="6.5" fill="white" letter-spacing="2.5">HASLIBERG</text><text x="40" y="44" text-anchor="middle" font-family="serif" font-size="13" fill="white" font-weight="bold">WETTER</text><text x="40" y="56" text-anchor="middle" font-family="serif" font-size="13" fill="#b08d57" font-weight="bold">HORN</text></svg>`,
-  baeren: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="39" fill="#1a1a18" stroke="white" stroke-width="1.5"/><text x="40" y="26" text-anchor="middle" font-family="sans-serif" font-size="6" fill="#b08d57" letter-spacing="1.5">Hasliberg</text><text x="40" y="46" text-anchor="middle" font-family="serif" font-size="22" fill="white" font-weight="bold">Bären</text><text x="40" y="58" text-anchor="middle" font-family="sans-serif" font-size="5.5" fill="white" letter-spacing="1">PIZZERIA</text></svg>`,
-  dreikoenige: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="39" fill="#1a1a18" stroke="white" stroke-width="1"/><text x="40" y="22" text-anchor="middle" font-family="sans-serif" font-size="7" fill="#b08d57" letter-spacing="1">DREI KÖNIGE</text><line x1="15" y1="28" x2="65" y2="28" stroke="#b08d57" stroke-width="0.8"/><text x="40" y="44" text-anchor="middle" font-family="sans-serif" font-size="8" fill="white">✦ ✦ ✦</text><text x="40" y="57" text-anchor="middle" font-family="sans-serif" font-size="6" fill="white" letter-spacing="0.8">ENTLEBUCH</text></svg>`,
-  grottino: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="80" fill="#1a1a18"/><text x="40" y="28" text-anchor="middle" font-family="sans-serif" font-size="10" fill="white" font-weight="900" letter-spacing="2">GROTT</text><text x="40" y="40" text-anchor="middle" font-family="serif" font-size="22" fill="#b08d57" font-weight="bold" font-style="italic">ino</text><text x="40" y="54" text-anchor="middle" font-family="serif" font-size="16" fill="white" font-weight="bold">13</text><text x="55" y="54" text-anchor="middle" font-family="sans-serif" font-size="7" fill="white" font-style="italic">εt</text></svg>`,
-  gartenhaus: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="80" fill="#1a1a18"/><text x="40" y="30" text-anchor="middle" font-family="sans-serif" font-size="13" fill="white" font-weight="900" letter-spacing="1">garten</text><rect x="10" y="35" width="60" height="28" fill="white"/><text x="40" y="54" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#1a1a18" font-weight="900">HAUS</text></svg>`,
-  flowfood: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="39" fill="#2a6b3e"/><text x="40" y="36" text-anchor="middle" font-family="sans-serif" font-size="12" fill="white" font-weight="900">FLOW</text><text x="40" y="52" text-anchor="middle" font-family="sans-serif" font-size="12" fill="white" font-weight="900">FOOD</text></svg>`,
-  moevedluzern: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="80" fill="#1a1a18"/><path d="M20 50 Q40 20 60 50" fill="none" stroke="white" stroke-width="2.5"/><text x="40" y="62" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#b08d57" letter-spacing="1">MÖVENPICK</text><text x="40" y="72" text-anchor="middle" font-family="sans-serif" font-size="6" fill="white" letter-spacing="1">LUZERN</text></svg>`,
-  cantina: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="80" fill="#1a1a18"/><text x="40" y="34" text-anchor="middle" font-family="serif" font-size="18" fill="white" font-style="italic" font-weight="bold">Cantina</text><text x="40" y="52" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#b08d57" font-weight="900">1313</text></svg>`,
-  chickenrun: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="80" fill="#c4570e" rx="6"/><text x="40" y="28" text-anchor="middle" font-family="sans-serif" font-size="8" fill="white" font-weight="900" letter-spacing="1.5">CHICKEN</text><text x="40" y="44" text-anchor="middle" font-family="sans-serif" font-size="8" fill="white" font-weight="900" letter-spacing="1.5">RUN</text><text x="40" y="58" text-anchor="middle" font-family="sans-serif" font-size="13" fill="white">🐔</text></svg>`,
-  startklar: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="80" fill="#1a1a18"/><text x="40" y="28" text-anchor="middle" font-family="sans-serif" font-size="12" fill="white" font-weight="900" letter-spacing="1.5">START</text><text x="40" y="44" text-anchor="middle" font-family="sans-serif" font-size="12" fill="white" font-weight="900" letter-spacing="1.5">KLAR</text><text x="40" y="60" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#b08d57" letter-spacing="2">EMMEN</text></svg>`,
-  container13: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="80" fill="#1a1a18"/><rect x="8" y="12" width="64" height="40" fill="none" stroke="white" stroke-width="2"/><line x1="8" y1="20" x2="72" y2="20" stroke="white" stroke-width="0.8"/><line x1="8" y1="28" x2="72" y2="28" stroke="white" stroke-width="0.8"/><line x1="8" y1="36" x2="72" y2="36" stroke="white" stroke-width="0.8"/><line x1="8" y1="44" x2="72" y2="44" stroke="white" stroke-width="0.8"/><text x="40" y="66" text-anchor="middle" font-family="sans-serif" font-size="12" fill="white" font-weight="900" letter-spacing="2">13</text></svg>`,
-  heuschnaps: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="39" fill="#1a1a18" stroke="#b08d57" stroke-width="1.5"/><text x="40" y="24" text-anchor="middle" font-family="sans-serif" font-size="7" fill="#b08d57" letter-spacing="2">HEUSCH</text><text x="40" y="34" text-anchor="middle" font-family="sans-serif" font-size="7" fill="#b08d57" letter-spacing="2">NAPS</text><text x="40" y="48" text-anchor="middle" font-family="serif" font-size="9" fill="white" font-style="italic">das Original</text><text x="40" y="62" text-anchor="middle" font-family="sans-serif" font-size="16" fill="white">🌿</text></svg>`,
-  catering: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><rect width="38" height="38" x="0" y="0" fill="white"/><circle cx="59" cy="19" r="19" fill="white"/><rect width="38" height="38" x="0" y="42" fill="#1a1a18" stroke="none"/><text x="10" y="70" font-family="sans-serif" font-size="7" fill="white" font-weight="900">Sinnvoll</text><text x="10" y="79" font-family="sans-serif" font-size="7" fill="#b08d57" font-weight="900">Catering</text></svg>`,
+  alpenblick:  `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#1a1a18" rx="3"/><polygon points="20,6 32,28 8,28" fill="none" stroke="white" stroke-width="1.5"/><circle cx="20" cy="32" r="2.5" fill="white"/><text x="20" y="38" text-anchor="middle" font-size="4.5" fill="#b08d57" font-family="sans-serif" letter-spacing="1">ALPENBLICK</text></svg>`,
+  ferus:       `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#1a1a18" rx="20"/><text x="19" y="24" text-anchor="middle" font-family="Georgia,serif" font-size="13" fill="white" font-style="italic">fe</text><text x="30" y="24" text-anchor="middle" font-family="'Fjalla One',sans-serif" font-size="11" fill="white">RUS</text></svg>`,
+  kaiserstuhl: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#1a1a18" rx="20"/><rect x="14" y="14" width="12" height="10" fill="none" stroke="white" stroke-width="1.2"/><line x1="20" y1="14" x2="20" y2="24" stroke="white" stroke-width="1"/><text x="20" y="32" text-anchor="middle" font-size="4" fill="#b08d57" font-family="sans-serif" letter-spacing="0.8">KAISERSTUHL</text><text x="20" y="37" text-anchor="middle" font-size="3.5" fill="white" font-family="sans-serif" letter-spacing="0.5">LUNGERNSEE</text></svg>`,
+  wetterhorn:  `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#1a1a18" rx="20"/><text x="20" y="17" text-anchor="middle" font-family="'Fjalla One',sans-serif" font-size="8" fill="white">WETTER</text><text x="20" y="26" text-anchor="middle" font-family="'Fjalla One',sans-serif" font-size="8" fill="#b08d57">HORN</text><text x="20" y="35" text-anchor="middle" font-size="3.5" fill="rgba(255,255,255,.5)" font-family="sans-serif" letter-spacing="0.8">HASLIBERG</text></svg>`,
+  baeren:      `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#1a1a18" rx="20"/><text x="20" y="20" text-anchor="middle" font-family="Georgia,serif" font-size="13" fill="white" font-weight="bold">B</text><text x="20" y="29" text-anchor="middle" font-family="Georgia,serif" font-size="7.5" fill="white" font-style="italic">ären</text><text x="20" y="37" text-anchor="middle" font-size="3.5" fill="#b08d57" font-family="sans-serif" letter-spacing="0.8">HASLIBERG</text></svg>`,
+  dreikoenige: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#1a1a18" rx="20"/><text x="20" y="15" text-anchor="middle" font-size="4" fill="#b08d57" font-family="sans-serif" letter-spacing="0.8">DREI KÖNIGE</text><text x="20" y="24" text-anchor="middle" font-size="9" fill="white">♛</text><text x="20" y="33" text-anchor="middle" font-size="3.5" fill="rgba(255,255,255,.6)" font-family="sans-serif" letter-spacing="0.6">ENTLEBUCH</text></svg>`,
+  grottino:    `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#1a1a18" rx="3"/><text x="20" y="18" text-anchor="middle" font-family="'Fjalla One',sans-serif" font-size="7.5" fill="white" letter-spacing="0.5">GROTT</text><text x="20" y="27" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#b08d57" font-style="italic">ino</text><text x="20" y="36" text-anchor="middle" font-family="'Fjalla One',sans-serif" font-size="7" fill="white">13</text></svg>`,
+  gartenhaus:  `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#1a1a18" rx="3"/><text x="20" y="16" text-anchor="middle" font-family="sans-serif" font-size="7" fill="white" font-weight="900" letter-spacing="0.5">garten</text><rect x="6" y="19" width="28" height="14" fill="white" rx="1"/><text x="20" y="30" text-anchor="middle" font-family="'Fjalla One',sans-serif" font-size="8" fill="#1a1a18">HAUS</text></svg>`,
+  flowfood:    `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#2a6b3e" rx="20"/><text x="20" y="19" text-anchor="middle" font-family="'Fjalla One',sans-serif" font-size="8" fill="white">FLOW</text><text x="20" y="29" text-anchor="middle" font-family="'Fjalla One',sans-serif" font-size="8" fill="rgba(255,255,255,.75)">FOOD</text></svg>`,
+  moeve:       `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#1a1a18" rx="3"/><path d="M8 22 Q20 10 32 22" fill="none" stroke="white" stroke-width="2"/><path d="M8 22 Q20 30 32 22" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1"/><text x="20" y="34" text-anchor="middle" font-size="4" fill="#b08d57" font-family="sans-serif" letter-spacing="0.5">MÖVENPICK</text></svg>`,
+  cantina:     `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#1a1a18" rx="3"/><text x="20" y="18" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="white" font-style="italic">Cantina</text><text x="20" y="30" text-anchor="middle" font-family="'Fjalla One',sans-serif" font-size="10" fill="#b08d57">1313</text></svg>`,
+  chickenrun:  `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#c14a10" rx="3"/><text x="20" y="16" text-anchor="middle" font-family="'Fjalla One',sans-serif" font-size="7" fill="white" letter-spacing="0.5">CHICKEN</text><text x="20" y="25" text-anchor="middle" font-family="'Fjalla One',sans-serif" font-size="7" fill="white" letter-spacing="0.5">RUN</text><text x="20" y="35" text-anchor="middle" font-size="8" fill="white">🐔</text></svg>`,
+  startklar:   `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#1a1a18" rx="3"/><text x="20" y="16" text-anchor="middle" font-family="'Fjalla One',sans-serif" font-size="7.5" fill="white" letter-spacing="1">START</text><text x="20" y="26" text-anchor="middle" font-family="'Fjalla One',sans-serif" font-size="7.5" fill="white" letter-spacing="1">KLAR</text><text x="20" y="35" text-anchor="middle" font-size="4" fill="#b08d57" font-family="sans-serif" letter-spacing="1">EMMEN</text></svg>`,
+  container13: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#1a1a18" rx="3"/><rect x="4" y="7" width="32" height="20" fill="none" stroke="white" stroke-width="1.2"/><line x1="4" y1="12" x2="36" y2="12" stroke="white" stroke-width="0.6"/><line x1="4" y1="17" x2="36" y2="17" stroke="white" stroke-width="0.6"/><line x1="4" y1="22" x2="36" y2="22" stroke="white" stroke-width="0.6"/><text x="20" y="36" text-anchor="middle" font-family="'Fjalla One',sans-serif" font-size="7" fill="white" letter-spacing="2">13</text></svg>`,
+  heuschnaps:  `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#1a1a18" rx="20"/><text x="20" y="15" text-anchor="middle" font-size="4.5" fill="#b08d57" font-family="sans-serif" letter-spacing="0.8">HEUSCH</text><text x="20" y="22" text-anchor="middle" font-size="4.5" fill="#b08d57" font-family="sans-serif" letter-spacing="0.8">NAPS</text><text x="20" y="29" text-anchor="middle" font-size="3.5" fill="white" font-family="sans-serif" font-style="italic">das Original</text><text x="20" y="37" text-anchor="middle" font-size="7" fill="rgba(255,255,255,.7)">🌿</text></svg>`,
+  catering:    `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="19" height="19" fill="white" rx="2"/><circle cx="30" cy="10" r="9" fill="white"/><rect width="19" height="19" y="21" fill="#1a1a18" rx="2"/><text x="9" y="32" text-anchor="middle" font-size="3.5" fill="white" font-family="sans-serif">Sinnvoll</text><text x="9" y="38" text-anchor="middle" font-size="3.5" fill="#b08d57" font-family="sans-serif">Catering</text></svg>`,
 };
 
-// ─── DATA ─────────────────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════
 const PACKAGES = [
-  { id:'see-bio', title:'See & Biosphäre', sub:'4 Tage · Weggis + Entlebuch', stripe:'#1b3d6b',
-    stops:[{n:'Hotel Alpenblick Weggis',c:'#1b3d6b'},{n:'grottino1313 Luzern',c:'#b08d57'},{n:'Landgasthof Drei Könige',c:'#1e5c4e'}],
-    price:'ab CHF 680.– / P', badge:'Bestseller', bc:'#faeeda', bt:'#7a5a1e', base:680 },
-  { id:'alpine', title:'Alpine Gipfeltour', sub:'5 Tage · See → Berg → Gipfel', stripe:'#1e5c4e',
-    stops:[{n:'feRUS hotel restaurant',c:'#1b3d6b'},{n:'Hotel Alpenblick Weggis',c:'#1b3d6b'},{n:'Hotel Kaiserstuhl',c:'#1e5c4e'},{n:'Hotel Wetterhorn',c:'#b08d57'}],
-    price:'ab CHF 1\'050.– / P', badge:'5 Sinnvoll-Betriebe', bc:'#e4f0ec', bt:'#1e5c4e', base:1050 },
-  { id:'luzern-city', title:'Luzern City Break', sub:'2 Tage · Urban & Kulinarisch', stripe:'#b08d57',
-    stops:[{n:'feRUS hotel restaurant',c:'#1b3d6b'},{n:'grottino1313',c:'#b08d57'},{n:'Restaurant gartenHAUS',c:'#1e5c4e'}],
-    price:'ab CHF 320.– / P', badge:'Kurztrip', bc:'#f0e8f5', bt:'#5a2e72', base:320 },
-  { id:'travelpass', title:'Travel Pass Kombi', sub:'4 Tage · Pass inklusive', stripe:'#1b6fa8',
-    stops:[{n:'Hotel Alpenblick Weggis',c:'#1b3d6b'},{n:'Rigi-Bahnen (Pass)',c:'#1b6fa8'},{n:'Drei Könige Entlebuch',c:'#1e5c4e'},{n:'Sörenberg/Rothorn',c:'#1b6fa8'}],
-    price:'ab CHF 780.– / P', badge:'Travel Pass inkl.', bc:'#e5ecf6', bt:'#1b3d6b', base:780 },
-  { id:'mice', title:'MICE & Incentive', sub:'3 Tage · Seminar + Erlebnis', stripe:'#c14a10',
-    stops:[{n:'Startklar Emmen',c:'#c14a10'},{n:'feRUS hotel restaurant',c:'#1b3d6b'},{n:'Hotel Wetterhorn Seminar',c:'#b08d57'}],
-    price:'Angebot auf Anfrage', badge:'Gruppen ab 15 P.', bc:'#fde8e0', bt:'#993C1D', base:0 },
-  { id:'wein', title:'Wein & Genuss', sub:'2 Tage · Breitschmid-Heiniger', stripe:'#6b1a1a',
-    stops:[{n:'grottino1313 / Cantina1313',c:'#b08d57'},{n:'Hotel Wetterhorn (Biowein)',c:'#1e5c4e'},{n:'Hotel Alpenblick',c:'#1b3d6b'}],
-    price:'ab CHF 450.– / P', badge:'Breitschmid-Heiniger', bc:'#f5e8e8', bt:'#6b1a1a', base:450 },
+  { id:'see-bio', title:'See & Biosphäre', sub:'4 Tage · Weggis + Entlebuch', stripe:'#1a3d6c',
+    stops:[{n:'Hotel Alpenblick Weggis',c:'#1a3d6c'},{n:'grottino1313 Luzern',c:'#b08d57'},{n:'Landgasthof Drei Könige',c:'#1d5c4d'}],
+    price:'ab CHF 680.– / Person', badge:'Bestseller', bc:'#faeeda', bt:'#7a5a1e', base:680 },
+  { id:'alpine', title:'Alpine Gipfeltour', sub:'5 Tage · See → Entlebuch → Berg', stripe:'#1d5c4d',
+    stops:[{n:'feRUS hotel restaurant',c:'#1a3d6c'},{n:'Hotel Alpenblick Weggis',c:'#1a3d6c'},{n:'Hotel Kaiserstuhl Lungern',c:'#1d5c4d'},{n:'Hotel Wetterhorn Hasliberg',c:'#b08d57'}],
+    price:'ab CHF 1\'050.– / Person', badge:'5 Sinnvoll-Betriebe', bc:'#e2f0eb', bt:'#1d5c4d', base:1050 },
+  { id:'city', title:'Luzern City Break', sub:'2 Tage · Urban & Kulinarisch', stripe:'#b08d57',
+    stops:[{n:'feRUS hotel restaurant',c:'#1a3d6c'},{n:'grottino1313',c:'#b08d57'},{n:'gartenHAUS',c:'#1d5c4d'}],
+    price:'ab CHF 320.– / Person', badge:'Kurztrip', bc:'#f0e8f5', bt:'#5a2e72', base:320 },
+  { id:'travelpass', title:'Travel Pass Kombi', sub:'4 Tage · Pass inklusive', stripe:'#1760a0',
+    stops:[{n:'Hotel Alpenblick Weggis',c:'#1a3d6c'},{n:'Rigi-Bahnen (Pass inkl.)',c:'#1760a0'},{n:'Drei Könige Entlebuch',c:'#1d5c4d'},{n:'Sörenberg/Rothorn',c:'#1760a0'}],
+    price:'ab CHF 780.– / Person', badge:'Travel Pass inkl.', bc:'#e3ecf6', bt:'#1a3d6c', base:780 },
+  { id:'mice', title:'MICE & Incentive', sub:'3 Tage · Seminar + Erlebnis', stripe:'#b83210',
+    stops:[{n:'Startklar Emmen',c:'#b83210'},{n:'feRUS hotel restaurant',c:'#1a3d6c'},{n:'Hotel Wetterhorn Seminar',c:'#b08d57'}],
+    price:'Auf Anfrage', badge:'Gruppen ab 15 P.', bc:'#fde8e0', bt:'#993c1d', base:0 },
+  { id:'wein', title:'Wein & Genuss', sub:'2 Tage · Breitschmid-Heiniger', stripe:'#6b1c1c',
+    stops:[{n:'grottino1313 / Cantina1313',c:'#b08d57'},{n:'Wetterhorn (Biowein)',c:'#1d5c4d'},{n:'Hotel Alpenblick Weggis',c:'#1a3d6c'}],
+    price:'ab CHF 450.– / Person', badge:'Breitschmid-Heiniger', bc:'#f5e8e8', bt:'#6b1c1c', base:450 },
 ];
 
-// Alle aktiven Betriebe (ohne Badi-Beizli, ohne Bistro Badesee; Passhöhe → Chicken Run)
 const BETRIEBE = [
-  { id:'alpenblick', name:'Hotel Alpenblick Weggis', loc:'Weggis · Vierwaldstättersee', logo:'alpenblick', types:['hotel','restaurant'], filter:['hotel','luzern'], ppn:180, tags:['hotel','rest'], color:'#1b3d6b', claim:'Täglich grüsst der Bernhard' },
-  { id:'ferus', name:'feRUS hotel restaurant', loc:'Emmen / Luzern', logo:'ferus', types:['hotel','restaurant'], filter:['hotel','luzern'], ppn:140, tags:['hotel','rest'], color:'#1b3d6b', claim:'beats, bun & beef' },
-  { id:'kaiserstuhl', name:'Hotel Kaiserstuhl', loc:'Bürglen · Lungernsee', logo:'kaiserstuhl', types:['hotel','restaurant'], filter:['hotel','berg'], ppn:120, tags:['hotel','rest'], color:'#1e5c4e', claim:'Berg, See, Genuss' },
-  { id:'wetterhorn', name:'Hotel Wetterhorn', loc:'Hasliberg · 1\'051 m', logo:'wetterhorn', types:['hotel','restaurant','event'], filter:['hotel','berg'], ppn:150, tags:['hotel','rest','event'], color:'#b08d57', claim:'Kultur am Hasliberg' },
-  { id:'baeren', name:'Gasthof Bären', loc:'Hasliberg · Pizzeria', logo:'baeren', types:['hotel','restaurant'], filter:['hotel','berg'], ppn:110, tags:['hotel','rest'], color:'#b08d57', claim:'herzlich, unkompliziert' },
-  { id:'dreikoenige', name:'Landgasthof Drei Könige', loc:'Entlebuch · UNESCO Biosphäre', logo:'dreikoenige', types:['hotel','restaurant','event'], filter:['hotel','berg'], ppn:120, tags:['hotel','rest','event'], color:'#1e5c4e', claim:'offen, vielfältig, neugierig' },
-  { id:'grottino', name:'Restaurant grottino1313', loc:'Luzern · Industriequartier', logo:'grottino', types:['restaurant'], filter:['restaurant','luzern'], ppn:0, tags:['rest'], color:'#b08d57', claim:'Amore auf den ersten Biss' },
-  { id:'gartenhaus', name:'Restaurant gartenHAUS', loc:'Luzern · Lindenstrasse', logo:'gartenhaus', types:['restaurant'], filter:['restaurant','luzern'], ppn:0, tags:['rest'], color:'#1e5c4e', claim:'für ein gutes Lauchgefühl' },
-  { id:'flowfood', name:'Restaurant FlowFood', loc:'Luzern', logo:'flowfood', types:['restaurant'], filter:['restaurant','luzern'], ppn:0, tags:['rest'], color:'#2a6b3e', claim:'frisch & regional' },
-  { id:'moeveluzern', name:'Mövenpick Restaurant Luzern', loc:'Luzern · Bahnhof', logo:'moevedluzern', types:['restaurant'], filter:['restaurant','luzern'], ppn:0, tags:['rest'], color:'#1b3d6b', claim:'saisonal, genussreich, locker' },
-  { id:'cantina', name:'Cantina1313', loc:'Emmen · Weinbar / Catering', logo:'cantina', types:['restaurant','event'], filter:['restaurant','luzern'], ppn:0, tags:['rest','event'], color:'#6b1a1a', claim:'dynamisch, lebhaft, herzhaft' },
-  { id:'chickenrun', name:'Restaurant Chicken Run', loc:'Brünigpass · ehem. Passhöhe', logo:'chickenrun', types:['restaurant'], filter:['restaurant','berg'], ppn:0, tags:['rest'], color:'#c14a10', claim:'Höhenluft macht hungrig' },
-  { id:'startklar', name:'Startklar Emmen', loc:'Emmen · Eventlocation', logo:'startklar', types:['event'], filter:['event','luzern'], ppn:0, tags:['event'], color:'#c14a10', claim:'abheben und geniessen' },
-  { id:'container13', name:'container13', loc:'Luzern · Lindenstrasse (Apr–Okt)', logo:'container13', types:['event'], filter:['event','luzern'], ppn:0, tags:['event'], color:'#1a1a18', claim:'multikulturell, divers' },
-  { id:'heuschnaps', name:'Heuschnaps – das Original', loc:'Kriens / überall in der Schweiz', logo:'heuschnaps', types:['restaurant'], filter:['restaurant','luzern'], ppn:0, tags:['rest'], color:'#b08d57', claim:'kultig, originell, motiviert' },
-  { id:'catering', name:'Sinnvoll Catering', loc:'Emmen · Dienstleistung', logo:'catering', types:['event'], filter:['event','luzern'], ppn:0, tags:['event'], color:'#1a1a18', claim:'schnell, schmackhaft, improvisierend' },
+  { id:'alpenblick', name:'Hotel Alpenblick Weggis', loc:'Weggis · Vierwaldstättersee', logo:'alpenblick', types:['hotel','restaurant'], filter:['hotel','luzern'], ppn:180, tags:['hotel','rest'], color:'#1a3d6c', claim:'Täglich grüsst der Bernhard', lat:47.0328, lng:8.4272 },
+  { id:'ferus', name:'feRUS hotel restaurant', loc:'Emmen / Luzern', logo:'ferus', types:['hotel','restaurant'], filter:['hotel','luzern'], ppn:140, tags:['hotel','rest'], color:'#1a3d6c', claim:'beats, bun & beef', lat:47.0871, lng:8.2723 },
+  { id:'kaiserstuhl', name:'Hotel Kaiserstuhl', loc:'Bürglen · Lungernsee', logo:'kaiserstuhl', types:['hotel','restaurant'], filter:['hotel','berg'], ppn:120, tags:['hotel','rest'], color:'#1d5c4d', claim:'Berg, See, Genuss', lat:46.8958, lng:8.1742 },
+  { id:'wetterhorn', name:'Hotel Wetterhorn', loc:'Hasliberg · 1\'051 m ü.M.', logo:'wetterhorn', types:['hotel','restaurant','event'], filter:['hotel','berg'], ppn:150, tags:['hotel','rest','event'], color:'#b08d57', claim:'Kultur am Hasliberg', lat:46.7526, lng:8.1713 },
+  { id:'baeren', name:'Gasthof Bären', loc:'Hasliberg · Pizzeria', logo:'baeren', types:['hotel','restaurant'], filter:['hotel','berg'], ppn:110, tags:['hotel','rest'], color:'#b08d57', claim:'herzlich, unkompliziert', lat:46.7536, lng:8.1694 },
+  { id:'dreikoenige', name:'Landgasthof Drei Könige', loc:'Entlebuch · UNESCO Biosphäre', logo:'dreikoenige', types:['hotel','restaurant','event'], filter:['hotel','berg'], ppn:120, tags:['hotel','rest','event'], color:'#1d5c4d', claim:'offen, vielfältig, neugierig', lat:46.9936, lng:8.0653 },
+  { id:'grottino', name:'Restaurant grottino1313', loc:'Luzern · Industriequartier', logo:'grottino', types:['restaurant'], filter:['restaurant','luzern'], ppn:0, tags:['rest'], color:'#b08d57', claim:'Amore auf den ersten Biss', lat:47.0416, lng:8.3112 },
+  { id:'gartenhaus', name:'Restaurant gartenHAUS', loc:'Luzern · Lindenstrasse 21', logo:'gartenhaus', types:['restaurant'], filter:['restaurant','luzern'], ppn:0, tags:['rest'], color:'#1d5c4d', claim:'für ein gutes Lauchgefühl', lat:47.0421, lng:8.3094 },
+  { id:'flowfood', name:'Restaurant FlowFood', loc:'Luzern', logo:'flowfood', types:['restaurant'], filter:['restaurant','luzern'], ppn:0, tags:['rest'], color:'#2a6b3e', claim:'frisch & regional', lat:47.0510, lng:8.3080 },
+  { id:'moeve', name:'Mövenpick Restaurant Luzern', loc:'Luzern · Pilatusstrasse', logo:'moeve', types:['restaurant'], filter:['restaurant','luzern'], ppn:0, tags:['rest'], color:'#1a3d6c', claim:'saisonal, genussreich, locker', lat:47.0495, lng:8.3065 },
+  { id:'cantina', name:'Cantina1313', loc:'Emmen · Produktionsküche', logo:'cantina', types:['restaurant','event'], filter:['restaurant','luzern'], ppn:0, tags:['rest','event'], color:'#6b1c1c', claim:'dynamisch, lebhaft, herzhaft', lat:47.0850, lng:8.2700 },
+  { id:'chickenrun', name:'Chicken Run', loc:'Brünigpass · ehem. Passhöhe1013', logo:'chickenrun', types:['restaurant'], filter:['restaurant','berg'], ppn:0, tags:['rest'], color:'#c14a10', claim:'Höhenluft macht hungrig', lat:46.7581, lng:8.1275 },
+  { id:'startklar', name:'Startklar Emmen', loc:'Emmen · Eventlocation', logo:'startklar', types:['event'], filter:['event','luzern'], ppn:0, tags:['event'], color:'#b83210', claim:'abheben und geniessen', lat:47.0880, lng:8.2760 },
+  { id:'container13', name:'container13', loc:'Luzern · Lindenstr. (Apr–Okt)', logo:'container13', types:['event'], filter:['event','luzern'], ppn:0, tags:['event'], color:'#1a1a18', claim:'multikulturell, divers', lat:47.0420, lng:8.3095 },
+  { id:'heuschnaps', name:'Heuschnaps – das Original', loc:'Kriens / überall CH', logo:'heuschnaps', types:['restaurant'], filter:['restaurant','luzern'], ppn:0, tags:['rest'], color:'#b08d57', claim:'kultig, originell, motiviert', lat:47.0333, lng:8.2917 },
+  { id:'catering', name:'Sinnvoll Catering', loc:'Emmen · Dienstleistung', logo:'catering', types:['event'], filter:['event','luzern'], ppn:0, tags:['event'], color:'#1a1a18', claim:'schnell, schmackhaft', lat:47.0860, lng:8.2730 },
+];
+
+// BREITSCHMID-HEINIGER
+const BH_BETRIEBE = [
+  { id:'sitenrain', name:'Bioweingut Sitenrain', loc:'Meggen / Luzern CH', ico:'🍇', tag:'Bioweinbau CH', desc:'Bioweinbau in Meggen am Vierwaldstättersee. Breitschmid-Heiniger Hausweine in allen Sinnvoll-Betrieben.', lat:47.0561, lng:8.3744 },
+  { id:'palmeri', name:'Tenuta Palmeri', loc:'Avola, Sizilien IT', ico:'🌊', tag:'12ha Biogut IT', desc:'12 ha Bioweingut in Avola, Sizilien. Bioweine + Ferienwohnungen Casa Palmeri direkt am Gut.', lat:36.9045, lng:15.1140 },
+  { id:'enoteca-luzern', name:'Enoteca Luzern', loc:'Neue Apotheke Luzern', ico:'🏛️', tag:'Enoteca CH', desc:'Weinhandlung und Degustation in der historischen Neuen Apotheke Luzern.', lat:47.0502, lng:8.3070 },
+  { id:'enoteca-basel', name:'Enoteca Basel', loc:'Basel', ico:'🏙️', tag:'Enoteca CH', desc:'Weinhandlung und Degustation in Basel.', lat:47.5596, lng:7.5886 },
+  { id:'casa-palmeri-roma', name:'Casa Palmeri Roma', loc:'Roma, Italien', ico:'🏛️', tag:'Luxury Stay IT', desc:'Exklusive Unterkunft in Rom. Teil des Casa Palmeri Portfolios.', lat:41.9028, lng:12.4964 },
+  { id:'quattro-sorelle', name:'Le Quattro Sorelle / Palazzo Palmeri', loc:'Noto, Sizilien IT', ico:'🏰', tag:'Historic Estate IT', desc:'Historisches Palazzo in Noto, Sizilien. Luxusunterkunft im Herzen des Barock-Vals.', lat:36.8898, lng:15.0709 },
 ];
 
 const EXTRAS = [
   { id:'heuschnaps-t', label:'Heuschnaps-Tasting & Story', price:25 },
-  { id:'catering-ship', label:'Sinnvoll Catering auf Schiff', price:45 },
+  { id:'catering-ship', label:'Sinnvoll Catering auf dem Schiff', price:45 },
   { id:'produzenten', label:'Produzenten-Besuch Biosphäre', price:35 },
   { id:'wein-probe', label:'Breitschmid-Heiniger Weinprobe', price:55 },
-  { id:'begleitung', label:'Sinnvoll-Reisebegleitung', price:80 },
+  { id:'begleitung', label:'Sinnvoll Reisebegleitung', price:80 },
   { id:'picknick', label:'Catering Picknick unterwegs', price:30 },
   { id:'transfer', label:'Gepäcktransfer zw. Betrieben', price:20 },
   { id:'seminar', label:'Seminarraum (Drei Könige/Wetterhorn)', price:0 },
 ];
 
-// ─── STATE ────────────────────────────────────────────────────────────────────
-const S = { mode:'preset', pkg:null, betriebe:{}, tp:false, extras:new Set(), persons:10 };
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+const S = { mode:'preset', pkg:null, betriebe:{}, bh:new Set(), tp:false, extras:new Set(), persons:1 };
 
-function init() { renderPkgs(); renderBetriebe('all'); renderExtras(); }
+// ═══════════════════════════════════════════════════════
+// MAP SETUP
+// ═══════════════════════════════════════════════════════
+let map, markers = {};
 
-// ─── PACKAGES ─────────────────────────────────────────────────────────────────
+function initMap() {
+  map = L.map('map', { zoomControl:true, attributionControl:false }).setView([47.05, 8.30], 9);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    maxZoom:18, attribution:'© OpenStreetMap © CartoDB'
+  }).addTo(map);
+  L.control.attribution({ prefix:'© OpenStreetMap | CartoDB' }).addTo(map);
+
+  // Add all betriebe markers (grau = nicht gewählt)
+  BETRIEBE.forEach(b => {
+    const div = L.divIcon({
+      className: '',
+      html: `<div style="width:34px;height:34px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25);overflow:hidden;background:#ccc;opacity:.5;display:flex;align-items:center;justify-content:center;">${LOGOS[b.logo]||''}</div>`,
+      iconSize:[34,34], iconAnchor:[17,17]
+    });
+    const m = L.marker([b.lat, b.lng], {icon: div, title: b.name}).addTo(map);
+    m.bindPopup(`<b>${b.name}</b><br><small>${b.loc}</small><br><em style="font-size:11px;color:#7c7c70">${b.claim}</em>`);
+    markers[b.id] = { marker: m, active: false, color: b.color };
+  });
+
+  // BH markers
+  BH_BETRIEBE.forEach(b => {
+    const div = L.divIcon({
+      className: '',
+      html: `<div style="width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2);background:#6b1c1c;opacity:.35;display:flex;align-items:center;justify-content:center;font-size:14px">${b.ico}</div>`,
+      iconSize:[30,30], iconAnchor:[15,15]
+    });
+    const m = L.marker([b.lat, b.lng], {icon: div, title: b.name}).addTo(map);
+    m.bindPopup(`<b>${b.name}</b><br><small>${b.loc}</small><br><em style="font-size:11px;color:#6b1c1c">${b.tag}</em>`);
+    markers['bh-'+b.id] = { marker: m, active: false, color: '#6b1c1c' };
+  });
+}
+
+function updateMarkers() {
+  BETRIEBE.forEach(b => {
+    const active = (S.mode==='preset' && S.pkg)
+      ? PACKAGES.find(p=>p.id===S.pkg)?.stops.some(s=>s.n.toLowerCase().includes(b.name.split(' ')[1]?.toLowerCase()||b.name.toLowerCase()))
+      : S.betriebe[b.id] !== undefined;
+    const m = markers[b.id];
+    if(!m) return;
+    const op = active ? 1 : 0.35;
+    const border = active ? b.color : '#ccc';
+    const shadowSize = active ? '0 3px 12px rgba(0,0,0,.35)' : '0 2px 8px rgba(0,0,0,.15)';
+    const html = `<div style="width:34px;height:34px;border-radius:50%;border:2.5px solid ${border};box-shadow:${shadowSize};overflow:hidden;background:#1a1a18;opacity:${op};display:flex;align-items:center;justify-content:center;">${LOGOS[b.logo]||''}</div>`;
+    m.marker.setIcon(L.divIcon({className:'',html,iconSize:[34,34],iconAnchor:[17,17]}));
+  });
+  BH_BETRIEBE.forEach(b => {
+    const active = S.bh.has(b.id);
+    const m = markers['bh-'+b.id];
+    if(!m) return;
+    const op = active ? 1 : 0.35;
+    const html = `<div style="width:30px;height:30px;border-radius:50%;border:2px solid ${active?'#fff':'rgba(255,255,255,.4)'};box-shadow:0 2px 8px rgba(0,0,0,.2);background:#6b1c1c;opacity:${op};display:flex;align-items:center;justify-content:center;font-size:14px">${b.ico}</div>`;
+    m.marker.setIcon(L.divIcon({className:'',html,iconSize:[30,30],iconAnchor:[15,15]}));
+  });
+}
+
+// Fit map to active selection
+function fitMap() {
+  const pts = [];
+  const pkg = S.mode==='preset' && S.pkg ? PACKAGES.find(p=>p.id===S.pkg) : null;
+  BETRIEBE.forEach(b => {
+    const active = pkg ? pkg.stops.some(s=>s.n.toLowerCase().includes(b.id)) : S.betriebe[b.id]!==undefined;
+    if(active) pts.push([b.lat, b.lng]);
+  });
+  S.bh.forEach(id => {
+    const bh = BH_BETRIEBE.find(b=>b.id===id);
+    if(bh) pts.push([bh.lat, bh.lng]);
+  });
+  if(pts.length >= 2) { map.fitBounds(pts, {padding:[30,30], maxZoom:12}); }
+  else if(pts.length===1) { map.setView(pts[0], 11); }
+  else { map.setView([47.05, 8.30], 9); }
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER FUNCTIONS
+// ═══════════════════════════════════════════════════════
 function renderPkgs() {
   document.getElementById('pkg-grid').innerHTML = PACKAGES.map(p => `
-    <div class="pkg-card" id="pk-${p.id}" onclick="selPkg('${p.id}')">
-      <div class="pkg-stripe" style="background:${p.stripe}"></div>
-      <div class="pkg-body">
-        <div class="pkg-title">${p.title}</div>
-        <div class="pkg-nights">${p.sub}</div>
-        <div class="pkg-stops">${p.stops.map(s=>`<div class="pkg-stop"><div class="pkg-stop-dot" style="background:${s.c}"></div>${s.n}</div>`).join('')}</div>
-        <div class="pkg-footer">
-          <span class="pkg-price">${p.price}</span>
-          <span class="pkg-badge" style="background:${p.bc};color:${p.bt}">${p.badge}</span>
+    <div class="pkc" id="pk-${p.id}" onclick="selPkg('${p.id}')">
+      <div class="pkc-bar" style="background:${p.stripe}"></div>
+      <div class="pkc-body">
+        <div class="pkc-title">${p.title}</div>
+        <div class="pkc-sub">${p.sub}</div>
+        <div class="pkc-stops">${p.stops.map(s=>`<div class="pkc-stop"><div class="pkc-dot" style="background:${s.c}"></div>${s.n}</div>`).join('')}</div>
+        <div class="pkc-foot">
+          <span class="pkc-price">${p.price}</span>
+          <span class="pkc-badge" style="background:${p.bc};color:${p.bt}">${p.badge}</span>
         </div>
       </div>
-      <div class="pkg-check"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="#1a1a18" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,6 5,10 11,2"/></svg></div>
+      <div class="pkc-chk"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="#1a1412" stroke-width="2.5" stroke-linecap="round"><polyline points="1,6 5,10 11,2"/></svg></div>
     </div>`).join('');
 }
+
 function selPkg(id) {
-  document.querySelectorAll('.pkg-card').forEach(el=>el.classList.remove('selected'));
+  document.querySelectorAll('.pkc').forEach(el=>el.classList.remove('on'));
   S.pkg = (S.pkg===id) ? null : id;
-  if(S.pkg) document.getElementById('pk-'+id).classList.add('selected');
-  updateSum();
+  if(S.pkg) document.getElementById('pk-'+id).classList.add('on');
+  updateMarkers(); fitMap(); updateSum();
 }
 
-// ─── BETRIEBE ─────────────────────────────────────────────────────────────────
 function renderBetriebe(f) {
   const list = f==='all' ? BETRIEBE : BETRIEBE.filter(b=>b.filter.includes(f));
   document.getElementById('bc-grid').innerHTML = list.map(b => {
     const sel = S.betriebe[b.id]!==undefined;
     const nights = S.betriebe[b.id]||1;
     const hasHotel = b.types.includes('hotel');
-    return `<div class="bc ${sel?'selected':''}" id="bc-${b.id}" onclick="toggleB('${b.id}')">
+    return `<div class="bc ${sel?'on':''}" id="bc-${b.id}" onclick="toggleB('${b.id}')">
       <div class="bc-top">
-        <div class="bc-logo">${LOGOS[b.logo]||'<svg viewBox="0 0 80 80"><rect width="80" height="80" fill="#1a1a18"/></svg>'}</div>
-        <div class="bc-info">
+        <div class="bc-logo">${LOGOS[b.logo]||''}</div>
+        <div>
           <div class="bc-name">${b.name}</div>
           <div class="bc-loc">${b.loc}</div>
         </div>
       </div>
       <div class="bc-tags">
-        ${b.tags.includes('hotel')?'<span class="btag btag-hotel">Hotel</span>':''}
-        ${b.tags.includes('rest')?'<span class="btag btag-rest">Restaurant</span>':''}
-        ${b.tags.includes('event')?'<span class="btag btag-event">Event</span>':''}
+        ${b.tags.includes('hotel')?'<span class="btag btag-h">Hotel</span>':''}
+        ${b.tags.includes('rest')?'<span class="btag btag-r">Restaurant</span>':''}
+        ${b.tags.includes('event')?'<span class="btag btag-e">Event</span>':''}
       </div>
       ${hasHotel?`<div class="bc-nights">
-        <span class="bc-nights-label">Nächte:</span>
-        <div class="nights-ctrl" onclick="event.stopPropagation()">
+        <span class="nn-lbl">Nächte:</span>
+        <div class="nn-ctrl" onclick="event.stopPropagation()">
           <button class="nbtn" onclick="chgN('${b.id}',-1)">−</button>
           <span class="nval" id="nv-${b.id}">${nights}</span>
           <button class="nbtn" onclick="chgN('${b.id}',1)">+</button>
         </div>
       </div>`:''}
-      <div class="bc-check"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,6 5,10 11,2"/></svg></div>
+      <div class="bc-chk"><svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><polyline points="1,6 5,10 11,2"/></svg></div>
     </div>`;
   }).join('');
-  // restore selection
   Object.keys(S.betriebe).forEach(id => {
-    const el = document.getElementById('bc-'+id);
-    if(el) { el.classList.add('selected'); const nv=el.querySelector('.nval'); if(nv) nv.textContent=S.betriebe[id]; }
+    const el=document.getElementById('bc-'+id); if(!el) return;
+    el.classList.add('on'); const nv=el.querySelector('.nval'); if(nv) nv.textContent=S.betriebe[id];
   });
 }
+
 function toggleB(id) {
-  if(S.betriebe[id]!==undefined) { delete S.betriebe[id]; const el=document.getElementById('bc-'+id); if(el) el.classList.remove('selected'); }
-  else { S.betriebe[id]=1; const el=document.getElementById('bc-'+id); if(el){ el.classList.add('selected'); const nv=el.querySelector('.nval'); if(nv) nv.textContent='1'; } }
-  updateSum();
+  if(S.betriebe[id]!==undefined) { delete S.betriebe[id]; document.getElementById('bc-'+id)?.classList.remove('on'); }
+  else { S.betriebe[id]=1; const el=document.getElementById('bc-'+id); if(el){el.classList.add('on');const nv=el.querySelector('.nval');if(nv)nv.textContent='1';} }
+  updateMarkers(); fitMap(); updateSum();
 }
 function chgN(id,d) {
   if(S.betriebe[id]===undefined) return;
@@ -622,108 +689,148 @@ function chgN(id,d) {
   updateSum();
 }
 function filterB(f,el) {
-  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
-  el.classList.add('active'); renderBetriebe(f);
+  document.querySelectorAll('.fchip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on'); renderBetriebe(f);
 }
 
-// ─── EXTRAS ──────────────────────────────────────────────────────────────────
-function renderExtras() {
-  document.getElementById('extras-grid').innerHTML = EXTRAS.map(e=>`
-    <div class="extra-item ${S.extras.has(e.id)?'active':''}" onclick="toggleE('${e.id}')">
-      <div class="extra-cb">${S.extras.has(e.id)?'<svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,6 5,10 11,2"/></svg>':''}</div>
-      <span class="extra-label">${e.label}${e.price>0?' <span style="color:var(--ink3)">+CHF '+e.price+'.–</span>':' <span style="color:var(--ink3)">(auf Anfrage)</span>'}</span>
+function renderBH() {
+  document.getElementById('bh-grid').innerHTML = BH_BETRIEBE.map(b => `
+    <div class="bhc ${S.bh.has(b.id)?'on':''}" id="bh-${b.id}" onclick="toggleBHitem('${b.id}')">
+      <div class="bhc-ico">${b.ico}</div>
+      <div>
+        <div class="bhc-name">${b.name}</div>
+        <div class="bhc-loc">${b.loc}</div>
+        <div class="bhc-tag">${b.tag}</div>
+      </div>
+      <div class="bhc-chk"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><polyline points="1,6 5,10 11,2"/></svg></div>
     </div>`).join('');
 }
-function toggleE(id) { S.extras.has(id)?S.extras.delete(id):S.extras.add(id); renderExtras(); updateSum(); }
 
-// ─── TRAVEL PASS ──────────────────────────────────────────────────────────────
+function toggleBHitem(id) {
+  S.bh.has(id)?S.bh.delete(id):S.bh.add(id);
+  document.getElementById('bh-'+id)?.classList.toggle('on', S.bh.has(id));
+  updateMarkers(); fitMap(); updateSum();
+}
+
+let bhOpen = false;
+function toggleBH() {
+  bhOpen = !bhOpen;
+  document.getElementById('bh-body').classList.toggle('vis', bhOpen);
+  document.getElementById('bh-ico').classList.toggle('open', bhOpen);
+  if(bhOpen) renderBH();
+}
+
+function renderExtras() {
+  document.getElementById('ex-grid').innerHTML = EXTRAS.map(e=>`
+    <div class="exitem ${S.extras.has(e.id)?'on':''}" onclick="toggleEx('${e.id}')">
+      <div class="excb">${S.extras.has(e.id)?'<svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><polyline points="1,6 5,10 11,2"/></svg>':''}</div>
+      <span class="exlbl">${e.label} <small>${e.price>0?'+ CHF '+e.price+'.–':'auf Anfrage'}</small></span>
+    </div>`).join('');
+}
+function toggleEx(id) { S.extras.has(id)?S.extras.delete(id):S.extras.add(id); renderExtras(); updateSum(); }
+
 function toggleTP() {
   S.tp=!S.tp;
-  document.getElementById('tp-box').classList.toggle('active',S.tp);
-  document.getElementById('tp-toggle').classList.toggle('on',S.tp);
+  document.getElementById('tp-box').classList.toggle('on',S.tp);
+  document.getElementById('tp-tog').classList.toggle('on',S.tp);
   updateSum();
 }
 
-// ─── MODES ───────────────────────────────────────────────────────────────────
 function switchMode(m) {
-  S.mode=m;
-  document.getElementById('mode-preset').classList.toggle('active',m==='preset');
-  document.getElementById('mode-custom').classList.toggle('active',m==='custom');
-  document.getElementById('preset-section').style.display=m==='preset'?'':'none';
-  document.getElementById('custom-section').classList.toggle('visible',m==='custom');
-  if(m==='preset') S.betriebe={};
-  updateSum();
-}
-function setView(v) {
-  document.querySelectorAll('.nav-pill').forEach((el,i)=>el.classList.toggle('active',['packages','custom','betriebe'][i]===v));
-  if(v==='custom'||v==='betriebe') switchMode('custom'); else switchMode('preset');
+  S.mode=m; S.pkg=null; if(m==='preset') S.betriebe={};
+  document.getElementById('mc-preset').classList.toggle('on',m==='preset');
+  document.getElementById('mc-custom').classList.toggle('on',m==='custom');
+  document.getElementById('preset-sec').style.display=m==='preset'?'':'none';
+  document.getElementById('custom-sec').classList.toggle('vis',m==='custom');
+  document.querySelectorAll('.pkc').forEach(el=>el.classList.remove('on'));
+  updateMarkers(); fitMap(); updateSum();
 }
 
-// ─── SUMMARY ─────────────────────────────────────────────────────────────────
+function setView(v) {
+  document.querySelectorAll('.npill').forEach((el,i)=>el.classList.toggle('on',['packages','custom','betriebe'][i]===v));
+  if(v==='packages') switchMode('preset');
+  else switchMode('custom');
+}
+
+// ═══════════════════════════════════════════════════════
+// SUMMARY
+// ═══════════════════════════════════════════════════════
 function updateSum() {
-  S.persons = parseInt(document.getElementById('g-persons').value)||10;
-  const content = document.getElementById('sum-content');
-  const cta = document.getElementById('cta-btn');
-  const hasContent = (S.mode==='preset'&&S.pkg) || (S.mode==='custom'&&Object.keys(S.betriebe).length>0);
-  if(!hasContent) {
-    content.innerHTML='<div class="empty-state"><div class="empty-icon">○</div><div class="empty-text">Wählen Sie ein Paket oder<br>stellen Sie Ihre Reise zusammen</div></div>';
+  S.persons=parseInt(document.getElementById('g-pers').value)||1;
+  const content=document.getElementById('sum-content');
+  const cta=document.getElementById('cta-btn');
+  const hasContent=(S.mode==='preset'&&S.pkg)||(S.mode==='custom'&&Object.keys(S.betriebe).length>0)||S.bh.size>0;
+  if(!hasContent){
+    content.innerHTML='<div class="empty-s"><div class="empty-ico">○</div><div class="empty-t">Wähle ein Paket oder<br>stell deine Reise zusammen</div></div>';
     cta.disabled=true; return;
   }
   cta.disabled=false;
-  let html=''; let base=0; const items=[];
+  let html='',base=0,items=[];
 
-  if(S.mode==='preset'&&S.pkg) {
+  if(S.mode==='preset'&&S.pkg){
     const p=PACKAGES.find(x=>x.id===S.pkg);
     if(p){ base=p.base;
-      html+=`<div class="sum-section"><p class="sum-sec-title">Gewähltes Paket</p><div class="sum-item"><div class="sum-dot" style="background:${p.stripe}"></div><div><div class="sum-name">${p.title}</div><div class="sum-detail">${p.sub} · ${p.stops.map(s=>s.n).join(', ')}</div></div></div></div>`;
+      html+=`<div class="sum-sec-lbl">Gewähltes Paket</div><div class="sum-item"><div class="sum-d" style="background:${p.stripe}"></div><div><div class="sum-n">${p.title}</div><div class="sum-det">${p.sub}</div></div></div>`;
       items.push({label:p.title,detail:p.sub});
     }
   }
-  if(S.mode==='custom'&&Object.keys(S.betriebe).length>0) {
-    html+=`<div class="sum-section"><p class="sum-sec-title">Gewählte Betriebe</p>`;
+  if(S.mode==='custom'&&Object.keys(S.betriebe).length>0){
+    html+=`<div class="sum-sec-lbl">Gewählte Betriebe</div>`;
     Object.entries(S.betriebe).forEach(([id,nights])=>{
       const b=BETRIEBE.find(x=>x.id===id); if(!b) return;
       const nc=b.ppn>0?nights*b.ppn:0; base+=nc;
-      html+=`<div class="sum-item"><div class="sum-dot" style="background:${b.color}"></div><div class="sum-name">${b.name}<div class="sum-detail">${b.ppn>0?nights+' Nacht/Nächte':'Restaurant / Event'}</div></div><div class="sum-price">${nc>0?'CHF '+(nc*S.persons)+'–':'–'}</div></div>`;
+      html+=`<div class="sum-item"><div class="sum-d" style="background:${b.color}"></div><div class="sum-n">${b.name}<div class="sum-det">${b.ppn>0?nights+' Nacht/Nächte':'Restaurant / Event'}</div></div><div class="sum-p">${nc>0?'CHF '+(nc*S.persons)+'–':'–'}</div></div>`;
       items.push({label:b.name,detail:b.ppn>0?nights+' Nächte':'Restaurant'});
     });
-    html+=`</div>`;
   }
-
-  if(S.tp) {
-    base+=265;
-    html+=`<div class="sum-section"><p class="sum-sec-title">Travel Pass</p><div class="tp-tag"><span>🎫</span><span class="tp-text">Lucerne Travel Pass · 4 Tage</span><span class="tp-price">CHF 265.– / P</span></div></div>`;
+  if(S.bh.size>0){
+    html+=`<div class="sum-sec-lbl">Breitschmid-Heiniger</div>`;
+    S.bh.forEach(id=>{ const b=BH_BETRIEBE.find(x=>x.id===id); if(!b) return;
+      html+=`<div class="sum-item"><div class="sum-d" style="background:#6b1c1c"></div><div class="sum-n">${b.name}<div class="sum-det">${b.loc} · ${b.tag}</div></div></div>`;
+      items.push({label:b.name,detail:b.loc});
+    });
+  }
+  if(S.tp){ base+=265;
+    html+=`<div class="sum-sec-lbl">Travel Pass</div><div class="tp-tag"><span>🎫</span><span class="tp-t">Lucerne Travel Pass · 4 Tage</span><span class="tp-pr">CHF 265.– / P</span></div>`;
     items.push({label:'Lucerne Travel Pass',detail:'4 Tage',price:'CHF 265.–'});
   }
-  if(S.extras.size>0) {
-    html+=`<div class="sum-section"><p class="sum-sec-title">Extras</p>`;
+  if(S.extras.size>0){
+    html+=`<div class="sum-sec-lbl">Extras</div>`;
     S.extras.forEach(eid=>{ const ex=EXTRAS.find(e=>e.id===eid); if(!ex) return; base+=ex.price;
-      html+=`<div class="sum-item"><div class="sum-dot" style="background:var(--gold)"></div><div class="sum-name">${ex.label}</div><div class="sum-price">${ex.price>0?'+CHF '+ex.price+'–':'auf Anfrage'}</div></div>`;
+      html+=`<div class="sum-item"><div class="sum-d" style="background:var(--gold)"></div><div class="sum-n">${ex.label}</div><div class="sum-p">${ex.price>0?'+CHF '+ex.price+'–':'auf Anfrage'}</div></div>`;
       items.push({label:ex.label});
     });
-    html+=`</div>`;
   }
-
   const tg=base*S.persons;
-  html+=`<div class="sum-divider"></div><div class="pr-row"><span class="pr-label">Pro Person</span><span class="pr-val">CHF ${base}.–*</span></div><div class="pr-row"><span class="pr-label">${S.persons} Personen</span><span class="pr-val">CHF ${tg}.–*</span></div><div class="pr-total"><div><div class="pr-total-label">Richtpreis total</div><p class="pr-note">* Richtwert, finales Angebot auf Anfrage</p></div><div class="pr-total-val">CHF ${tg}.–</div></div>`;
+  html+=`<div class="sdiv"></div><div class="pr-row"><span class="pr-lbl">Pro Person (Richtwert)</span><span class="pr-val">CHF ${base}.–*</span></div><div class="pr-row"><span class="pr-lbl">${S.persons} ${S.persons===1?'Person':'Personen'}</span><span class="pr-val">CHF ${tg}.–*</span></div><div class="pr-total"><div><div class="pr-tot-lbl">Richtpreis total</div><p class="pr-note">* Finales Angebot auf Anfrage</p></div><div class="pr-tot-val">CHF ${tg}.–</div></div>`;
   content.innerHTML=html;
   window._items=items; window._tg=tg; window._pp=base;
 }
 
-// ─── MODAL ───────────────────────────────────────────────────────────────────
-function openModal() {
-  const items=window._items||[]; const tg=window._tg||0; const pp=window._pp||0;
-  document.getElementById('modal-sumlist').innerHTML=
-    items.map(i=>`<div class="modal-si"><span>${i.label}${i.detail?'  ·  '+i.detail:''}</span><span>${i.price||''}</span></div>`).join('')+
-    `<div class="modal-si"><span>Richtpreis total (${S.persons} Pers.)</span><span>CHF ${tg}.–*</span></div>`;
-  document.getElementById('modal').classList.add('visible');
+// ═══════════════════════════════════════════════════════
+// MODAL
+// ═══════════════════════════════════════════════════════
+function openModal(){
+  const items=window._items||[]; const tg=window._tg||0;
+  document.getElementById('mdl-sum').innerHTML=
+    items.map(i=>`<div class="mdl-si"><span>${i.label}${i.detail?' · '+i.detail:''}</span><span>${i.price||''}</span></div>`).join('')+
+    `<div class="mdl-si"><span>Richtpreis total (${S.persons} ${S.persons===1?'Person':'Personen'})</span><span>CHF ${tg}.–*</span></div>`;
+  document.getElementById('modal').classList.add('vis');
 }
-function closeModal() { document.getElementById('modal').classList.remove('visible'); }
-function submitForm() {
-  document.getElementById('modal-inner').innerHTML=`<div class="success-state"><div class="success-icon">✓</div><h3 class="success-title">Anfrage erhalten!</h3><p class="success-desc">Vielen Dank für Ihre Anfrage.<br>Unser Team meldet sich innerhalb von 24 Stunden<br>mit einem massgeschneiderten Angebot.<br><br><span style="font-family:'Fjalla One',sans-serif;font-size:20px;color:#b08d57">Gastronomie mit Leib und Seele.</span></p><button onclick="closeModal()" style="margin-top:24px;padding:12px 28px;background:#111110;color:#f8f6f1;border:none;border-radius:10px;cursor:pointer;font-family:'Fjalla One',sans-serif;font-size:16px;letter-spacing:0.05em">Schliessen</button></div>`;
+function closeModal(){ document.getElementById('modal').classList.remove('vis'); }
+function submitForm(){
+  document.getElementById('modal-inner').innerHTML=`<div class="ok-s"><div class="ok-ico">✓</div><h3 class="ok-title">Anfrage erhalten!</h3><p class="ok-desc">Vielen Dank für deine Anfrage.<br>Unser Team meldet sich innerhalb von 24 Stunden<br>mit einem massgeschneiderten Angebot.<br><br><span style="font-family:'Fjalla One',sans-serif;font-size:18px;color:#b08d57">Gastronomie mit Leib und Seele.</span></p><button onclick="closeModal()" style="margin-top:22px;padding:12px 28px;background:#141412;color:#f7f5f0;border:none;border-radius:10px;cursor:pointer;font-family:'Fjalla One',sans-serif;font-size:16px;letter-spacing:.04em">Schliessen</button></div>`;
 }
 
-init();
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+window.addEventListener('load', () => {
+  initMap();
+  renderPkgs();
+  renderBetriebe('all');
+  renderExtras();
+});
 </script>
 </body>
 </html>
