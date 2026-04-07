@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sinnvoll Group Experiences — Paket-Konfigurator</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1a1a18;
+  --ink2: #4a4a42;
+  --ink3: #8a8a7e;
+  --paper: #f7f5f0;
+  --paper2: #edeae2;
+  --paper3: #e4e0d6;
+  --gold: #b08d57;
+  --gold-light: #f0e8d8;
+  --teal: #2a6b5c;
+  --teal-light: #e8f2ef;
+  --blue: #1e4d7b;
+  --blue-light: #e8f0f8;
+  --accent: #c4570e;
+  --radius: 4px;
+  --radius-lg: 10px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* ── HEADER ── */
+.site-header {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 18px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.logo { display: flex; flex-direction: column; }
+.logo-main { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 500; letter-spacing: 0.08em; color: #fff; }
+.logo-sub { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-top: -2px; }
+.header-nav { display: flex; gap: 6px; }
+.nav-pill {
+  font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 6px 14px; border-radius: 20px; cursor: pointer; transition: all .2s;
+  border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.7);
+  background: transparent;
+}
+.nav-pill.active { background: var(--gold); border-color: var(--gold); color: var(--ink); font-weight: 500; }
+.nav-pill:hover:not(.active) { border-color: rgba(255,255,255,0.5); color: #fff; }
+
+/* ── HERO ── */
+.hero {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 56px 40px 48px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(176,141,87,0.15) 0%, transparent 60%);
+  pointer-events: none;
+}
+.hero-eyebrow { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+.hero-title { font-family: 'Cormorant Garamond', serif; font-size: 48px; font-weight: 300; line-height: 1.1; margin-bottom: 16px; }
+.hero-title em { font-style: italic; color: var(--gold); }
+.hero-desc { font-size: 15px; color: rgba(247,245,240,0.7); max-width: 560px; line-height: 1.7; margin-bottom: 28px; }
+.hero-stats { display: flex; gap: 32px; }
+.stat { }
+.stat-num { font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 300; color: var(--gold); line-height: 1; }
+.stat-label { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(247,245,240,0.5); margin-top: 2px; }
+
+/* ── MAIN LAYOUT ── */
+.main-layout { display: grid; grid-template-columns: 1fr 360px; gap: 0; min-height: calc(100vh - 200px); }
+
+/* ── LEFT PANEL ── */
+.left-panel { padding: 32px 40px; border-right: 1px solid var(--paper3); }
+
+/* Section headers */
+.section-label {
+  font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold);
+  font-weight: 500; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
+}
+.section-label::after { content: ''; flex: 1; height: 1px; background: var(--paper3); }
+
+/* ── MODES ── */
+.mode-switcher { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 32px; }
+.mode-card {
+  border: 1px solid var(--paper3); border-radius: var(--radius-lg); padding: 18px;
+  cursor: pointer; transition: all .2s; background: var(--paper);
+}
+.mode-card.active { border-color: var(--gold); background: var(--gold-light); }
+.mode-card:hover:not(.active) { border-color: var(--ink3); }
+.mode-icon { font-size: 22px; margin-bottom: 8px; }
+.mode-title { font-size: 13px; font-weight: 500; color: var(--ink); }
+.mode-desc { font-size: 11px; color: var(--ink3); margin-top: 3px; line-height: 1.4; }
+.mode-card.active .mode-desc { color: var(--ink2); }
+
+/* ── PRESET PACKAGES ── */
+.packages-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+.pkg-card {
+  border: 1px solid var(--paper3); border-radius: var(--radius-lg);
+  cursor: pointer; transition: all .25s; overflow: hidden; position: relative;
+  background: var(--paper);
+}
+.pkg-card.selected { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+.pkg-card:hover:not(.selected) { border-color: var(--ink3); transform: translateY(-1px); }
+.pkg-card-stripe { height: 4px; }
+.pkg-card-body { padding: 14px 16px; }
+.pkg-card-title { font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 500; color: var(--ink); line-height: 1.2; margin-bottom: 4px; }
+.pkg-card-nights { font-size: 11px; color: var(--ink3); margin-bottom: 8px; }
+.pkg-card-stops { display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px; }
+.pkg-stop { font-size: 11px; color: var(--ink2); display: flex; align-items: center; gap: 5px; }
+.pkg-stop-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+.pkg-card-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid var(--paper3); }
+.pkg-price { font-size: 12px; font-weight: 500; color: var(--ink); }
+.pkg-badge { font-size: 9px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 7px; border-radius: 10px; }
+.pkg-selected-check { position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 50%; background: var(--gold); display: none; align-items: center; justify-content: center; }
+.pkg-card.selected .pkg-selected-check { display: flex; }
+.pkg-selected-check svg { width: 11px; height: 11px; }
+
+/* ── CUSTOM BUILDER ── */
+.custom-builder { display: none; }
+.custom-builder.visible { display: block; }
+
+.betriebe-filter { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.filter-chip {
+  font-size: 11px; padding: 5px 12px; border-radius: 20px; cursor: pointer;
+  border: 1px solid var(--paper3); color: var(--ink3); background: var(--paper); transition: all .15s;
+}
+.filter-chip.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+.betriebe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 480px; overflow-y: auto; padding-right: 4px; }
+.betrieb-card {
+  border: 1px solid var(--paper3); border-radius: var(--radius-lg); padding: 12px 14px;
+  cursor: pointer; transition: all .2s; position: relative; background: var(--paper);
+}
+.betrieb-card.selected { border-color: var(--teal); background: var(--teal-light); }
+.betrieb-card:hover:not(.selected) { border-color: var(--ink3); }
+.betrieb-card-top { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 6px; }
+.betrieb-type-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.betrieb-name { font-size: 13px; font-weight: 500; color: var(--ink); line-height: 1.3; }
+.betrieb-loc { font-size: 11px; color: var(--ink3); }
+.betrieb-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.btag { font-size: 9px; padding: 1px 6px; border-radius: 6px; }
+.btag-hotel { background: var(--blue-light); color: var(--blue); }
+.btag-rest { background: var(--gold-light); color: #7a5a1e; }
+.btag-event { background: #f3e8f5; color: #6b3b7a; }
+.betrieb-check { position: absolute; top: 10px; right: 10px; width: 18px; height: 18px; border-radius: 50%; background: var(--teal); display: none; align-items: center; justify-content: center; }
+.betrieb-card.selected .betrieb-check { display: flex; }
+.betrieb-check svg { width: 10px; height: 10px; }
+.betrieb-nights { display: none; margin-top: 8px; }
+.betrieb-card.selected .betrieb-nights { display: flex; }
+.nights-label { font-size: 11px; color: var(--teal); margin-right: 6px; }
+.nights-ctrl { display: flex; align-items: center; gap: 6px; }
+.nights-btn { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--teal); background: transparent; color: var(--teal); font-size: 14px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.nights-val { font-size: 12px; font-weight: 500; color: var(--teal); min-width: 12px; text-align: center; }
+
+/* ── TRAVEL PASS ADD-ON ── */
+.addon-box {
+  border: 1px solid var(--paper3); border-radius: var(--radius-lg); padding: 16px;
+  margin-top: 24px; cursor: pointer; transition: all .2s; display: flex; gap: 14px; align-items: center;
+}
+.addon-box.active { border-color: var(--blue); background: var(--blue-light); }
+.addon-icon { font-size: 28px; flex-shrink: 0; }
+.addon-body { flex: 1; }
+.addon-title { font-size: 13px; font-weight: 500; color: var(--ink); }
+.addon-desc { font-size: 11px; color: var(--ink3); margin-top: 2px; line-height: 1.4; }
+.addon-box.active .addon-desc { color: var(--blue); }
+.addon-toggle { width: 36px; height: 20px; border-radius: 10px; background: var(--paper3); flex-shrink: 0; position: relative; transition: background .2s; }
+.addon-toggle.on { background: var(--blue); }
+.addon-toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.addon-toggle.on::after { transform: translateX(16px); }
+
+/* ── EXTRAS ── */
+.extras-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.extra-item {
+  border: 1px solid var(--paper3); border-radius: var(--radius); padding: 10px 12px;
+  cursor: pointer; transition: all .15s; display: flex; gap: 8px; align-items: center;
+}
+.extra-item.active { border-color: var(--teal); background: var(--teal-light); }
+.extra-checkbox { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid var(--paper3); flex-shrink: 0; transition: all .15s; display: flex; align-items: center; justify-content: center; }
+.extra-item.active .extra-checkbox { background: var(--teal); border-color: var(--teal); }
+.extra-label { font-size: 12px; color: var(--ink2); }
+
+/* ── RIGHT PANEL (SUMMARY) ── */
+.right-panel {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 32px 28px;
+  position: sticky;
+  top: 62px;
+  height: calc(100vh - 62px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.summary-header { margin-bottom: 24px; }
+.summary-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 400; color: #fff; margin-bottom: 4px; }
+.summary-sub { font-size: 11px; color: rgba(247,245,240,0.4); letter-spacing: 0.1em; text-transform: uppercase; }
+
+.summary-section { margin-bottom: 20px; }
+.sum-sec-title { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+.sum-item { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.07); }
+.sum-item:last-child { border-bottom: none; }
+.sum-item-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 6px; }
+.sum-item-body { flex: 1; }
+.sum-item-name { font-size: 13px; color: rgba(247,245,240,0.9); }
+.sum-item-detail { font-size: 11px; color: rgba(247,245,240,0.4); margin-top: 1px; }
+.sum-item-price { font-size: 12px; color: rgba(247,245,240,0.6); flex-shrink: 0; text-align: right; }
+
+.empty-state { text-align: center; padding: 32px 0; }
+.empty-icon { font-size: 32px; margin-bottom: 10px; opacity: 0.4; }
+.empty-text { font-size: 13px; color: rgba(247,245,240,0.3); line-height: 1.5; }
+
+.summary-divider { height: 1px; background: rgba(255,255,255,0.1); margin: 16px 0; }
+
+.price-breakdown { }
+.price-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; }
+.price-row-label { font-size: 12px; color: rgba(247,245,240,0.5); }
+.price-row-val { font-size: 12px; color: rgba(247,245,240,0.7); }
+.price-total-row { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; margin-top: 8px; border-top: 1px solid rgba(255,255,255,0.15); }
+.price-total-label { font-size: 13px; color: rgba(247,245,240,0.7); }
+.price-total-val { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 400; color: var(--gold); }
+.price-note { font-size: 10px; color: rgba(247,245,240,0.3); margin-top: 4px; text-align: right; }
+
+/* Groups input */
+.groups-row { display: flex; gap: 10px; margin-bottom: 20px; }
+.group-input { flex: 1; }
+.group-input label { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(247,245,240,0.4); display: block; margin-bottom: 6px; }
+.group-input input, .group-input select {
+  width: 100%; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+  border-radius: var(--radius); padding: 8px 10px; color: var(--paper); font-size: 13px;
+  font-family: 'DM Sans', sans-serif; outline: none; transition: border .2s;
+}
+.group-input input:focus, .group-input select:focus { border-color: var(--gold); }
+.group-input select option { background: #1a1a18; }
+
+/* CTA */
+.cta-section { margin-top: auto; padding-top: 20px; }
+.cta-btn {
+  width: 100%; padding: 14px; border-radius: var(--radius-lg); border: none; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; letter-spacing: 0.05em;
+  transition: all .2s;
+}
+.cta-primary { background: var(--gold); color: var(--ink); }
+.cta-primary:hover { background: #c4a06a; }
+.cta-primary:disabled { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.3); cursor: not-allowed; }
+.cta-secondary { background: transparent; border: 1px solid rgba(255,255,255,0.2) !important; color: rgba(255,255,255,0.6); border: none; margin-top: 8px; font-size: 12px; }
+.cta-secondary:hover { border-color: rgba(255,255,255,0.4) !important; color: rgba(255,255,255,0.9); }
+
+.travel-pass-tag {
+  display: flex; align-items: center; gap: 6px; padding: 8px 10px;
+  background: rgba(30,77,123,0.3); border-radius: var(--radius); margin-bottom: 8px;
+}
+.tp-tag-text { font-size: 11px; color: #90badf; }
+.tp-tag-price { font-size: 11px; color: #90badf; margin-left: auto; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200;
+  display: none; align-items: center; justify-content: center;
+}
+.modal-overlay.visible { display: flex; }
+.modal {
+  background: var(--paper); border-radius: 14px; width: 520px; max-width: 95vw;
+  max-height: 85vh; overflow-y: auto; padding: 36px;
+}
+.modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+.modal-title { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 400; color: var(--ink); }
+.modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--ink3); line-height: 1; }
+.modal-summary-list { background: var(--paper2); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 24px; }
+.modal-sum-item { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; border-bottom: 1px solid var(--paper3); }
+.modal-sum-item:last-child { border-bottom: none; font-weight: 500; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group.full { grid-column: 1 / -1; }
+.form-label { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink3); }
+.form-input {
+  border: 1px solid var(--paper3); border-radius: var(--radius); padding: 10px 12px;
+  font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--ink); background: var(--paper);
+  outline: none; transition: border .2s;
+}
+.form-input:focus { border-color: var(--gold); }
+.form-textarea { resize: vertical; min-height: 80px; }
+.form-note { font-size: 11px; color: var(--ink3); margin-bottom: 20px; line-height: 1.5; }
+.modal-cta {
+  width: 100%; padding: 14px; background: var(--ink); color: var(--paper);
+  border: none; border-radius: var(--radius-lg); cursor: pointer; font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 500; letter-spacing: 0.05em; transition: background .2s;
+}
+.modal-cta:hover { background: #2e2e28; }
+.success-state { text-align: center; padding: 20px 0; }
+.success-icon { font-size: 48px; margin-bottom: 12px; }
+.success-title { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 400; color: var(--ink); margin-bottom: 8px; }
+.success-desc { font-size: 14px; color: var(--ink3); line-height: 1.6; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--paper3); border-radius: 2px; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .main-layout { grid-template-columns: 1fr; }
+  .right-panel { position: static; height: auto; }
+  .hero { padding: 36px 20px 28px; }
+  .hero-title { font-size: 32px; }
+  .left-panel { padding: 24px 20px; }
+  .hero-stats { gap: 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="logo">
+    <span class="logo-main">Sinnvoll Gastro</span>
+    <span class="logo-sub">Group Experiences</span>
+  </div>
+  <nav class="header-nav">
+    <button class="nav-pill active" onclick="setView('packages')">Pakete</button>
+    <button class="nav-pill" onclick="setView('custom')">Selbst zusammenstellen</button>
+    <button class="nav-pill" onclick="setView('betriebe')">Alle Betriebe</button>
+  </nav>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <p class="hero-eyebrow">Zentralschweiz · Berner Oberland · 14+ Betriebe</p>
+  <h1 class="hero-title">Reisen, die man <em>fühlt.</em></h1>
+  <p class="hero-desc">Stellen Sie Ihr massgeschneidertes Gruppenpaket zusammen — aus unseren Hotels, Restaurants und Eventlocations quer durch die Zentralschweiz. Wählen Sie ein kuratiertes Paket oder bauen Sie Ihre eigene Reise.</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">14+</div><div class="stat-label">Betriebe</div></div>
+    <div class="stat"><div class="stat-num">3</div><div class="stat-label">Kantone</div></div>
+    <div class="stat"><div class="stat-num">5</div><div class="stat-label">Hotels</div></div>
+    <div class="stat"><div class="stat-num">1</div><div class="stat-label">Gruppe · 1 Ansprechperson</div></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-layout">
+
+  <!-- LEFT -->
+  <div class="left-panel">
+
+    <!-- MODE SWITCHER -->
+    <p class="section-label">Wie möchten Sie planen?</p>
+    <div class="mode-switcher">
+      <div class="mode-card active" id="mode-preset" onclick="switchMode('preset')">
+        <div class="mode-icon">✦</div>
+        <div class="mode-title">Kuriertes Paket wählen</div>
+        <div class="mode-desc">Von unserem Team kuratierte Reisen mit optimaler Routenführung und Synergien</div>
+      </div>
+      <div class="mode-card" id="mode-custom" onclick="switchMode('custom')">
+        <div class="mode-icon">◈</div>
+        <div class="mode-title">Eigene Reise bauen</div>
+        <div class="mode-desc">Betriebe frei kombinieren, Nächte und Extras nach Wunsch zusammenstellen</div>
+      </div>
+    </div>
+
+    <!-- PRESET PACKAGES -->
+    <div id="preset-section">
+      <p class="section-label">Kuratierte Pakete</p>
+      <div class="packages-grid" id="pkg-grid">
+        <!-- injected by JS -->
+      </div>
+    </div>
+
+    <!-- CUSTOM BUILDER -->
+    <div class="custom-builder" id="custom-section">
+      <p class="section-label">Betriebe wählen</p>
+      <div class="betriebe-filter">
+        <div class="filter-chip active" onclick="filterBetriebe('all',this)">Alle</div>
+        <div class="filter-chip" onclick="filterBetriebe('hotel',this)">Hotels</div>
+        <div class="filter-chip" onclick="filterBetriebe('restaurant',this)">Restaurants</div>
+        <div class="filter-chip" onclick="filterBetriebe('event',this)">Event-Locations</div>
+        <div class="filter-chip" onclick="filterBetriebe('luzern',this)">Luzern</div>
+        <div class="filter-chip" onclick="filterBetriebe('berg',this)">Berg</div>
+      </div>
+      <div class="betriebe-grid" id="betriebe-grid">
+        <!-- injected by JS -->
+      </div>
+    </div>
+
+    <!-- TRAVEL PASS ADDON -->
+    <div class="addon-box" id="tp-addon" onclick="toggleTravelPass()">
+      <div class="addon-icon">🎫</div>
+      <div class="addon-body">
+        <div class="addon-title">Lucerne Travel Pass hinzufügen</div>
+        <div class="addon-desc">Freie Fahrt auf Schiff, Rigi, Sörenberg, Marbachegg, SBB & PostAuto. 3 / 4 / 5 / 10 Tage. Ab CHF 240.– pro Person. Hotel Alpenblick ist offizielle Verkaufsstelle.</div>
+      </div>
+      <div class="addon-toggle" id="tp-toggle"></div>
+    </div>
+
+    <!-- EXTRAS -->
+    <p class="section-label" style="margin-top:24px">Extras & Ergänzungen</p>
+    <div class="extras-grid" id="extras-grid">
+      <!-- injected by JS -->
+    </div>
+
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <div class="summary-header">
+      <h2 class="summary-title">Ihre Reise</h2>
+      <p class="summary-sub">Zusammenfassung</p>
+    </div>
+
+    <!-- Group size inputs -->
+    <div class="groups-row">
+      <div class="group-input">
+        <label>Personen</label>
+        <input type="number" id="g-persons" value="8" min="1" max="200" oninput="updateSummary()">
+      </div>
+      <div class="group-input">
+        <label>Reiseart</label>
+        <select id="g-type" onchange="updateSummary()">
+          <option>Gruppe / Incentive</option>
+          <option>Individuell (FIT)</option>
+          <option>Touroperator (B2B)</option>
+          <option>Firmenevent</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Summary content -->
+    <div id="summary-content">
+      <div class="empty-state">
+        <div class="empty-icon">○</div>
+        <div class="empty-text">Wählen Sie ein Paket oder<br>stellen Sie Ihre Reise zusammen</div>
+      </div>
+    </div>
+
+    <div class="cta-section">
+      <button class="cta-btn cta-primary" id="cta-btn" onclick="openModal()" disabled>Unverbindliche Anfrage senden</button>
+      <button class="cta-btn cta-secondary" onclick="downloadPDF()">⬇ Als PDF exportieren</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div id="modal-inner">
+      <div class="modal-header">
+        <h3 class="modal-title">Anfrage absenden</h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-summary-list" id="modal-summary-list"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Vorname *</label>
+          <input class="form-input" type="text" placeholder="Max">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nachname *</label>
+          <input class="form-input" type="text" placeholder="Muster">
+        </div>
+        <div class="form-group">
+          <label class="form-label">E-Mail *</label>
+          <input class="form-input" type="email" placeholder="max@firma.ch">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Telefon</label>
+          <input class="form-input" type="tel" placeholder="+41 79 000 00 00">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Firma / Organisation</label>
+          <input class="form-input" type="text" placeholder="Muster AG">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Wunschtermin</label>
+          <input class="form-input" type="date">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Besondere Wünsche / Anmerkungen</label>
+          <textarea class="form-input form-textarea" placeholder="Vegetarische Optionen, Barrierefreiheit, Seminarraum benötigt..."></textarea>
+        </div>
+      </div>
+      <p class="form-note">Wir melden uns innerhalb von 24 Stunden mit einem massgeschneiderten Angebot. Kein Commitment, keine Gebühren.</p>
+      <button class="modal-cta" onclick="submitForm()">Anfrage absenden →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const PACKAGES = [
+  {
+    id: 'see-biosphere',
+    title: 'See & Biosphäre',
+    subtitle: '4 Tage · 4 Nächte',
+    stripe: '#1e4d7b',
+    stops: [
+      { name: 'Hotel Alpenblick Weggis', color: '#1e4d7b' },
+      { name: 'grottino1313 Luzern', color: '#b08d57' },
+      { name: 'Drei Könige Entlebuch', color: '#2a6b5c' },
+    ],
+    price: 'ab CHF 680.– / P',
+    badge: 'Bestseller',
+    badgeColor: '#faeeda',
+    badgeText: '#854F0B',
+    nights: { 'Hotel Alpenblick Weggis': 2, 'Landgasthof Drei Könige': 2 },
+    includes: ['SGV-Schiff', 'Rigi', 'Marbachegg'],
+  },
+  {
+    id: 'alpine-gipfel',
+    title: 'Alpine Gipfeltour',
+    subtitle: '5 Tage · 5 Nächte',
+    stripe: '#2a6b5c',
+    stops: [
+      { name: 'feRUS hotel restaurant', color: '#1e4d7b' },
+      { name: 'Hotel Alpenblick Weggis', color: '#1e4d7b' },
+      { name: 'Hotel Kaiserstuhl Lungern', color: '#2a6b5c' },
+      { name: 'Hotel Wetterhorn Hasliberg', color: '#b08d57' },
+    ],
+    price: 'ab CHF 1\'050.– / P',
+    badge: '5 Sinnvoll-Betriebe',
+    badgeColor: '#e8f2ef',
+    badgeText: '#2a6b5c',
+    nights: {},
+    includes: ['Schiff', 'Drei Kantone', 'Heuschnaps'],
+  },
+  {
+    id: 'luzern-city',
+    title: 'Luzern City Experience',
+    subtitle: '2 Tage · 2 Nächte',
+    stripe: '#b08d57',
+    stops: [
+      { name: 'feRUS hotel restaurant', color: '#1e4d7b' },
+      { name: 'grottino1313', color: '#b08d57' },
+      { name: 'gartenHAUS Luzern', color: '#2a6b5c' },
+    ],
+    price: 'ab CHF 320.– / P',
+    badge: 'Kurztrip',
+    badgeColor: '#f3e8f5',
+    badgeText: '#6b3b7a',
+    nights: {},
+    includes: ['Stadtführung', 'Kapellbrücke', 'FlowFood'],
+  },
+  {
+    id: 'travelpass',
+    title: 'Travel Pass Kombi',
+    subtitle: '4 Tage · mit Lucerne Travel Pass',
+    stripe: '#1a6fa8',
+    stops: [
+      { name: 'Hotel Alpenblick Weggis', color: '#1e4d7b' },
+      { name: 'Rigi (Travel Pass)', color: '#1a6fa8' },
+      { name: 'Drei Könige Entlebuch', color: '#2a6b5c' },
+      { name: 'Sörenberg / Rothorn', color: '#1a6fa8' },
+    ],
+    price: 'ab CHF 780.– / P',
+    badge: 'Travel Pass inkl.',
+    badgeColor: '#e8f0f8',
+    badgeText: '#185FA5',
+    nights: {},
+    includes: ['Pass 4 Tage CHF 265.–', 'Schiff + Rigi', 'PostAuto inkl.'],
+  },
+  {
+    id: 'mice',
+    title: 'MICE & Incentive',
+    subtitle: '3 Tage · Seminar + Erlebnis',
+    stripe: '#c4570e',
+    stops: [
+      { name: 'Startklar Emmen', color: '#c4570e' },
+      { name: 'feRUS hotel restaurant', color: '#1e4d7b' },
+      { name: 'Wetterhorn Seminarraum', color: '#b08d57' },
+    ],
+    price: 'Angebot auf Anfrage',
+    badge: 'Gruppen ab 15 P.',
+    badgeColor: '#fde8e0',
+    badgeText: '#993C1D',
+    nights: {},
+    includes: ['Seminarraum', 'Catering', 'Teamaktivität'],
+  },
+  {
+    id: 'wine',
+    title: 'Wein & Gastronomie',
+    subtitle: '2 Tage · Degustations-Tour',
+    stripe: '#722',
+    stops: [
+      { name: 'grottino1313 / Cantina1313', color: '#b08d57' },
+      { name: 'Wetterhorn (Biowein)', color: '#2a6b5c' },
+      { name: 'Hotel Alpenblick', color: '#1e4d7b' },
+    ],
+    price: 'ab CHF 450.– / P',
+    badge: 'Breitschmid-Heiniger',
+    badgeColor: '#f5e8e8',
+    badgeText: '#722',
+    nights: {},
+    includes: ['Weinprobe', 'Gourmet-Dinner', 'Kellertour'],
+  },
+];
+
+const BETRIEBE = [
+  { id: 'alpenblick', name: 'Hotel Alpenblick Weggis', loc: 'Weggis · Vierwaldstättersee', types: ['hotel','restaurant'], tags: ['hotel','rest'], filter: ['hotel','luzern'], pricePerNight: 180, icon: '🏨', color: '#1e4d7b' },
+  { id: 'ferus', name: 'feRUS hotel restaurant', loc: 'Emmen / Luzern', types: ['hotel','restaurant'], tags: ['hotel','rest'], filter: ['hotel','luzern'], pricePerNight: 140, icon: '🏨', color: '#1e4d7b' },
+  { id: 'kaiserstuhl', name: 'Hotel Kaiserstuhl', loc: 'Bürglen · Lungernsee', types: ['hotel','restaurant'], tags: ['hotel','rest'], filter: ['hotel','berg'], pricePerNight: 120, icon: '🏨', color: '#2a6b5c' },
+  { id: 'wetterhorn', name: 'Hotel Wetterhorn', loc: 'Hasliberg · 1\'051 m', types: ['hotel','restaurant','event'], tags: ['hotel','rest','event'], filter: ['hotel','berg'], pricePerNight: 150, icon: '🏔️', color: '#b08d57' },
+  { id: 'baeren', name: 'Gasthof Bären', loc: 'Hasliberg · Pizzeria', types: ['hotel','restaurant'], tags: ['hotel','rest'], filter: ['hotel','berg'], pricePerNight: 110, icon: '🍕', color: '#b08d57' },
+  { id: 'dreikoenigeentlebuch', name: 'Drei Könige Entlebuch', loc: 'Entlebuch · Biosphäre', types: ['hotel','restaurant','event'], tags: ['hotel','rest','event'], filter: ['hotel','berg'], pricePerNight: 120, icon: '🌿', color: '#2a6b5c' },
+  { id: 'grottino', name: 'grottino1313', loc: 'Luzern', types: ['restaurant'], tags: ['rest'], filter: ['restaurant','luzern'], pricePerNight: 0, icon: '🍝', color: '#b08d57' },
+  { id: 'gartenhaus', name: 'Restaurant gartenHAUS', loc: 'Luzern', types: ['restaurant'], tags: ['rest'], filter: ['restaurant','luzern'], pricePerNight: 0, icon: '🌳', color: '#2a6b5c' },
+  { id: 'flowfood', name: 'Restaurant FlowFood', loc: 'Luzern', types: ['restaurant'], tags: ['rest'], filter: ['restaurant','luzern'], pricePerNight: 0, icon: '🥗', color: '#2a6b5c' },
+  { id: 'moeveluzon', name: 'Möve Luzern', loc: 'Luzern · Bahnhof', types: ['restaurant'], tags: ['rest'], filter: ['restaurant','luzern'], pricePerNight: 0, icon: '🦅', color: '#1e4d7b' },
+  { id: 'cantina', name: 'Cantina1313', loc: 'Luzern · Weinbar', types: ['restaurant','event'], tags: ['rest','event'], filter: ['restaurant','luzern'], pricePerNight: 0, icon: '🍷', color: '#722' },
+  { id: 'chickenrun', name: 'Restaurant Chicken Run', loc: 'Emmen', types: ['restaurant'], tags: ['rest'], filter: ['restaurant','luzern'], pricePerNight: 0, icon: '🍗', color: '#c4570e' },
+  { id: 'startklar', name: 'Startklar Emmen', loc: 'Emmen · Eventlocation', types: ['event'], tags: ['event'], filter: ['event','luzern'], pricePerNight: 0, icon: '🎉', color: '#c4570e' },
+  { id: 'container13', name: 'container13', loc: 'Emmen · Outdoor', types: ['event'], tags: ['event'], filter: ['event','luzern'], pricePerNight: 0, icon: '📦', color: '#c4570e' },
+];
+
+const EXTRAS = [
+  { id: 'heuschnaps', label: 'Heuschnaps-Tasting', price: 25 },
+  { id: 'catering-ship', label: 'Sinnvoll Catering auf Schiff', price: 45 },
+  { id: 'producer', label: 'Produzenten-Besuch Biosphäre', price: 35 },
+  { id: 'wein', label: 'Breitschmid-Heiniger Weinprobe', price: 55 },
+  { id: 'guide', label: 'Sinnvoll-Reisebegleitung', price: 80 },
+  { id: 'picknick', label: 'Catering Picknick unterwegs', price: 30 },
+  { id: 'transfer', label: 'Gepäcktransfer zwischen Betrieben', price: 20 },
+  { id: 'seminar', label: 'Seminarraum-Buchung', price: 0 },
+];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let state = {
+  mode: 'preset',
+  selectedPackage: null,
+  selectedBetriebe: {},    // {id: nights}
+  travelPass: false,
+  travelPassDays: 4,
+  extras: new Set(),
+  persons: 8,
+  reiseType: 'Gruppe / Incentive',
+};
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+function init() {
+  renderPackages();
+  renderBetriebe('all');
+  renderExtras();
+}
+
+// ─── RENDER PACKAGES ─────────────────────────────────────────────────────────
+function renderPackages() {
+  const grid = document.getElementById('pkg-grid');
+  grid.innerHTML = PACKAGES.map(pkg => `
+    <div class="pkg-card" id="pkg-${pkg.id}" onclick="selectPackage('${pkg.id}')">
+      <div class="pkg-card-stripe" style="background:${pkg.stripe}"></div>
+      <div class="pkg-card-body">
+        <div class="pkg-card-title">${pkg.title}</div>
+        <div class="pkg-card-nights">${pkg.subtitle}</div>
+        <div class="pkg-card-stops">
+          ${pkg.stops.map(s => `<div class="pkg-stop"><div class="pkg-stop-dot" style="background:${s.color}"></div>${s.name}</div>`).join('')}
+        </div>
+        <div class="pkg-card-footer">
+          <span class="pkg-price">${pkg.price}</span>
+          <span class="pkg-badge" style="background:${pkg.badgeColor};color:${pkg.badgeText}">${pkg.badge}</span>
+        </div>
+      </div>
+      <div class="pkg-selected-check">
+        <svg viewBox="0 0 12 12" fill="none" stroke="#1a1a18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,6 5,10 11,2"/></svg>
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectPackage(id) {
+  // Deselect all
+  document.querySelectorAll('.pkg-card').forEach(el => el.classList.remove('selected'));
+  if (state.selectedPackage === id) {
+    state.selectedPackage = null;
+  } else {
+    state.selectedPackage = id;
+    document.getElementById('pkg-' + id).classList.add('selected');
+  }
+  updateSummary();
+}
+
+// ─── RENDER BETRIEBE ─────────────────────────────────────────────────────────
+function renderBetriebe(filter) {
+  const grid = document.getElementById('betriebe-grid');
+  const filtered = filter === 'all' ? BETRIEBE : BETRIEBE.filter(b => b.filter.includes(filter));
+  grid.innerHTML = filtered.map(b => {
+    const selected = state.selectedBetriebe[b.id] !== undefined;
+    const nights = state.selectedBetriebe[b.id] || 0;
+    const hasHotel = b.types.includes('hotel');
+    return `
+    <div class="betrieb-card ${selected ? 'selected' : ''}" id="bc-${b.id}" onclick="toggleBetrieb('${b.id}')">
+      <div class="betrieb-card-top">
+        <div class="betrieb-type-icon">${b.icon}</div>
+        <div>
+          <div class="betrieb-name">${b.name}</div>
+          <div class="betrieb-loc">${b.loc}</div>
+        </div>
+      </div>
+      <div class="betrieb-tags">
+        ${b.tags.includes('hotel') ? '<span class="btag btag-hotel">Hotel</span>' : ''}
+        ${b.tags.includes('rest') ? '<span class="btag btag-rest">Restaurant</span>' : ''}
+        ${b.tags.includes('event') ? '<span class="btag btag-event">Event</span>' : ''}
+      </div>
+      ${hasHotel ? `<div class="betrieb-nights">
+        <span class="nights-label">Nächte:</span>
+        <div class="nights-ctrl" onclick="event.stopPropagation()">
+          <button class="nights-btn" onclick="changeNights('${b.id}',-1)">−</button>
+          <span class="nights-val" id="nv-${b.id}">${nights || 1}</span>
+          <button class="nights-btn" onclick="changeNights('${b.id}',1)">+</button>
+        </div>
+      </div>` : ''}
+      <div class="betrieb-check">
+        <svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,6 5,10 11,2"/></svg>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleBetrieb(id) {
+  if (state.selectedBetriebe[id] !== undefined) {
+    delete state.selectedBetriebe[id];
+    const el = document.getElementById('bc-' + id);
+    if (el) el.classList.remove('selected');
+  } else {
+    state.selectedBetriebe[id] = 1;
+    const el = document.getElementById('bc-' + id);
+    if (el) el.classList.add('selected');
+    const nv = document.getElementById('nv-' + id);
+    if (nv) nv.textContent = '1';
+  }
+  // Show nights controls on hotel cards
+  const betrieb = BETRIEBE.find(b => b.id === id);
+  if (betrieb && betrieb.types.includes('hotel')) {
+    const el = document.getElementById('bc-' + id);
+    if (el) {
+      const nightsEl = el.querySelector('.betrieb-nights');
+      if (nightsEl) nightsEl.style.display = state.selectedBetriebe[id] !== undefined ? 'flex' : 'none';
+    }
+  }
+  updateSummary();
+}
+
+function changeNights(id, delta) {
+  if (state.selectedBetriebe[id] === undefined) return;
+  const newVal = Math.max(1, Math.min(14, (state.selectedBetriebe[id] || 1) + delta));
+  state.selectedBetriebe[id] = newVal;
+  const nv = document.getElementById('nv-' + id);
+  if (nv) nv.textContent = newVal;
+  updateSummary();
+}
+
+function filterBetriebe(filter, el) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderBetriebe(filter);
+  // Restore selection state
+  Object.keys(state.selectedBetriebe).forEach(id => {
+    const card = document.getElementById('bc-' + id);
+    if (card) {
+      card.classList.add('selected');
+      const nightsEl = card.querySelector('.betrieb-nights');
+      if (nightsEl) nightsEl.style.display = 'flex';
+      const nv = card.querySelector('.nights-val');
+      if (nv) nv.textContent = state.selectedBetriebe[id];
+    }
+  });
+}
+
+// ─── EXTRAS ──────────────────────────────────────────────────────────────────
+function renderExtras() {
+  document.getElementById('extras-grid').innerHTML = EXTRAS.map(e => `
+    <div class="extra-item ${state.extras.has(e.id) ? 'active' : ''}" onclick="toggleExtra('${e.id}')">
+      <div class="extra-checkbox">
+        ${state.extras.has(e.id) ? '<svg width="8" height="8" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,5 4,8 9,2"/></svg>' : ''}
+      </div>
+      <span class="extra-label">${e.label}${e.price > 0 ? ' <span style="color:var(--ink3)">+CHF ' + e.price + '.–</span>' : ' <span style="color:var(--ink3)">(auf Anfrage)</span>'}</span>
+    </div>
+  `).join('');
+}
+
+function toggleExtra(id) {
+  if (state.extras.has(id)) state.extras.delete(id);
+  else state.extras.add(id);
+  renderExtras();
+  updateSummary();
+}
+
+// ─── TRAVEL PASS ─────────────────────────────────────────────────────────────
+function toggleTravelPass() {
+  state.travelPass = !state.travelPass;
+  const addon = document.getElementById('tp-addon');
+  const toggle = document.getElementById('tp-toggle');
+  addon.classList.toggle('active', state.travelPass);
+  toggle.classList.toggle('on', state.travelPass);
+  updateSummary();
+}
+
+// ─── MODES ───────────────────────────────────────────────────────────────────
+function switchMode(m) {
+  state.mode = m;
+  document.getElementById('mode-preset').classList.toggle('active', m === 'preset');
+  document.getElementById('mode-custom').classList.toggle('active', m === 'custom');
+  document.getElementById('preset-section').style.display = m === 'preset' ? '' : 'none';
+  document.getElementById('custom-section').classList.toggle('visible', m === 'custom');
+  if (m === 'preset') state.selectedBetriebe = {};
+  updateSummary();
+}
+
+function setView(v) {
+  document.querySelectorAll('.nav-pill').forEach((el,i) => el.classList.toggle('active', ['packages','custom','betriebe'][i] === v));
+  if (v === 'custom') switchMode('custom');
+  else if (v === 'packages') switchMode('preset');
+  else if (v === 'betriebe') {
+    switchMode('custom');
+    filterBetriebe('all', document.querySelector('.filter-chip'));
+  }
+}
+
+// ─── UPDATE SUMMARY ──────────────────────────────────────────────────────────
+function updateSummary() {
+  state.persons = parseInt(document.getElementById('g-persons').value) || 8;
+  state.reiseType = document.getElementById('g-type').value;
+
+  const content = document.getElementById('summary-content');
+  const cta = document.getElementById('cta-btn');
+
+  const hasContent = (state.mode === 'preset' && state.selectedPackage) ||
+    (state.mode === 'custom' && Object.keys(state.selectedBetriebe).length > 0);
+
+  if (!hasContent) {
+    content.innerHTML = `<div class="empty-state"><div class="empty-icon">○</div><div class="empty-text">Wählen Sie ein Paket oder<br>stellen Sie Ihre Reise zusammen</div></div>`;
+    cta.disabled = true;
+    return;
+  }
+  cta.disabled = false;
+
+  let html = '';
+  let totalBase = 0;
+  let summaryItems = [];
+
+  // ── Paket oder Custom ──
+  if (state.mode === 'preset' && state.selectedPackage) {
+    const pkg = PACKAGES.find(p => p.id === state.selectedPackage);
+    if (pkg) {
+      html += `<div class="summary-section">
+        <p class="sum-sec-title">Gewähltes Paket</p>
+        <div class="sum-item">
+          <div class="sum-item-dot" style="background:${pkg.stripe}"></div>
+          <div class="sum-item-body">
+            <div class="sum-item-name">${pkg.title}</div>
+            <div class="sum-item-detail">${pkg.subtitle} · ${pkg.stops.map(s=>s.name).join(', ')}</div>
+          </div>
+        </div>
+      </div>`;
+      summaryItems.push({ label: pkg.title, detail: pkg.subtitle });
+      // Estimate price
+      if (pkg.id === 'see-biosphere') totalBase = 680;
+      else if (pkg.id === 'alpine-gipfel') totalBase = 1050;
+      else if (pkg.id === 'luzern-city') totalBase = 320;
+      else if (pkg.id === 'travelpass') totalBase = 780;
+      else if (pkg.id === 'wine') totalBase = 450;
+    }
+  }
+
+  if (state.mode === 'custom' && Object.keys(state.selectedBetriebe).length > 0) {
+    html += `<div class="summary-section"><p class="sum-sec-title">Gewählte Betriebe</p>`;
+    let betriebItems = [];
+    Object.entries(state.selectedBetriebe).forEach(([id, nights]) => {
+      const b = BETRIEBE.find(x => x.id === id);
+      if (!b) return;
+      const nightsCost = b.pricePerNight > 0 ? nights * b.pricePerNight : 0;
+      totalBase += nightsCost;
+      betriebItems.push({ name: b.name, nights, nightsCost });
+      html += `<div class="sum-item">
+        <div class="sum-item-dot" style="background:${b.color}"></div>
+        <div class="sum-item-body">
+          <div class="sum-item-name">${b.name}</div>
+          <div class="sum-item-detail">${b.pricePerNight > 0 ? nights + ' Nacht/Nächte' : 'Restaurant / Event'}</div>
+        </div>
+        <div class="sum-item-price">${nightsCost > 0 ? 'CHF '+(nightsCost*state.persons)+'–' : '–'}</div>
+      </div>`;
+      summaryItems.push({ label: b.name, detail: b.pricePerNight > 0 ? nights + ' Nächte' : 'Restaurant' });
+    });
+    html += `</div>`;
+  }
+
+  // ── Travel Pass ──
+  if (state.travelPass) {
+    const tpPrice = 265;
+    html += `<div class="summary-section"><p class="sum-sec-title">Travel Pass</p>
+      <div class="travel-pass-tag">
+        <span>🎫</span>
+        <span class="tp-tag-text">Lucerne Travel Pass · ${state.travelPassDays} Tage</span>
+        <span class="tp-tag-price">CHF ${tpPrice}.– / P</span>
+      </div>
+    </div>`;
+    totalBase += tpPrice;
+    summaryItems.push({ label: 'Lucerne Travel Pass', detail: '4 Tage', price: tpPrice });
+  }
+
+  // ── Extras ──
+  if (state.extras.size > 0) {
+    html += `<div class="summary-section"><p class="sum-sec-title">Extras</p>`;
+    state.extras.forEach(eid => {
+      const ex = EXTRAS.find(e => e.id === eid);
+      if (!ex) return;
+      html += `<div class="sum-item">
+        <div class="sum-item-dot" style="background:var(--gold)"></div>
+        <div class="sum-item-body"><div class="sum-item-name">${ex.label}</div></div>
+        <div class="sum-item-price">${ex.price > 0 ? '+CHF '+ex.price+'–' : 'auf Anfrage'}</div>
+      </div>`;
+      totalBase += ex.price;
+      summaryItems.push({ label: ex.label });
+    });
+    html += `</div>`;
+  }
+
+  // ── Price breakdown ──
+  const totalPP = totalBase;
+  const totalGroup = totalBase * state.persons;
+
+  html += `<div class="summary-divider"></div>
+  <div class="price-breakdown">
+    <div class="price-row"><span class="price-row-label">Preis pro Person</span><span class="price-row-val">CHF ${totalPP}.–*</span></div>
+    <div class="price-row"><span class="price-row-label">${state.persons} Personen</span><span class="price-row-val">CHF ${totalGroup}.–*</span></div>
+    <div class="price-total-row">
+      <div>
+        <div class="price-total-label">Richtpreis total</div>
+        <p class="price-note">* Richtwert, finales Angebot auf Anfrage</p>
+      </div>
+      <div class="price-total-val">CHF ${totalGroup}.–</div>
+    </div>
+  </div>`;
+
+  content.innerHTML = html;
+  window._summaryItems = summaryItems;
+  window._totalPP = totalPP;
+  window._totalGroup = totalGroup;
+}
+
+// ─── MODAL ───────────────────────────────────────────────────────────────────
+function openModal() {
+  const items = window._summaryItems || [];
+  const tp = window._totalPP || 0;
+  const tg = window._totalGroup || 0;
+  const listHTML = items.map(i => `
+    <div class="modal-sum-item">
+      <span>${i.label}${i.detail ? ' · '+i.detail : ''}</span>
+      <span>${i.price ? 'CHF '+i.price+'–' : ''}</span>
+    </div>
+  `).join('') + `<div class="modal-sum-item"><span>Richtpreis total (${state.persons} Pers.)</span><span>CHF ${tg}.–*</span></div>`;
+  document.getElementById('modal-summary-list').innerHTML = listHTML;
+  document.getElementById('modal').classList.add('visible');
+}
+function closeModal() { document.getElementById('modal').classList.remove('visible'); }
+function submitForm() {
+  document.getElementById('modal-inner').innerHTML = `
+    <div class="success-state">
+      <div class="success-icon">✓</div>
+      <h3 class="success-title">Anfrage erhalten!</h3>
+      <p class="success-desc">Vielen Dank für Ihre Anfrage.<br>Unser Team meldet sich innerhalb von 24 Stunden mit einem massgeschneiderten Angebot.<br><br><em style="font-family:'Cormorant Garamond',serif;font-size:18px;color:#b08d57">Sinnvoll Gastro Gruppe</em></p>
+      <button onclick="closeModal();document.getElementById('modal-inner').innerHTML=''" style="margin-top:24px;padding:10px 24px;background:#1a1a18;color:#f7f5f0;border:none;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif">Schliessen</button>
+    </div>`;
+}
+function downloadPDF() { alert('PDF-Export: In der Produktionsversion wird hier eine druckfertige PDF-Zusammenfassung generiert.'); }
+
+init();
+</script>
+</body>
+</html>
