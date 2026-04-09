@@ -808,21 +808,17 @@ function initMaps() {
 
   // Add markers to both maps
   BETRIEBE.forEach(b => {
-    [mainMap].forEach((m,mi) => {
-      const mkr = makeMarker(b.color, L42[b.logo]||'', false, 34);
-      const lm  = Leaflet.marker([b.lat,b.lng], {icon:mkr,title:b.name}).addTo(m);
-      lm.bindPopup(`<b style="font-family:'Fjalla One',sans-serif">${b.name}</b><br><small style="color:#7a7a6e">${b.loc}</small><br><em style="font-size:11px;color:#b08d57">${b.claim}</em>`);
-            else mainMarkers[b.id]={lm,color:b.color};
-    });
+    const mkr = makeMarker(b.color, L42[b.logo]||'', false, 34);
+    const lm  = Leaflet.marker([b.lat,b.lng], {icon:mkr,title:b.name}).addTo(mainMap);
+    lm.bindPopup(`<b style="font-family:'Fjalla One',sans-serif">${b.name}</b><br><small style="color:#7a7a6e">${b.loc}</small><br><em style="font-size:11px;color:#b08d57">${b.claim}</em>`);
+    mainMarkers[b.id]={lm,color:b.color};
   });
 
   BH_LIST.forEach(b => {
-    [mainMap].forEach((m,mi) => {
-      const mkr = makeMarker('#6a1b1b', BH_ICONS[b.id]||'', false, 28);
-      const lm  = Leaflet.marker([b.lat,b.lng], {icon:mkr,title:b.name}).addTo(m);
-      lm.bindPopup(`<b style="font-family:'Fjalla One',sans-serif">${b.name}</b><br><small style="color:#7a7a6e">${b.loc}</small><br><span style="font-size:11px;font-weight:700;color:#6a1b1b">${b.tag}</span>`);
-            else mainMarkers['bh-'+b.id]={lm,color:'#6a1b1b'};
-    });
+    const mkr = makeMarker('#6a1b1b', BH_ICONS[b.id]||'', false, 28);
+    const lm  = Leaflet.marker([b.lat,b.lng], {icon:mkr,title:b.name}).addTo(mainMap);
+    lm.bindPopup(`<b style="font-family:'Fjalla One',sans-serif">${b.name}</b><br><small style="color:#7a7a6e">${b.loc}</small><br><span style="font-size:11px;font-weight:700;color:#6a1b1b">${b.tag}</span>`);
+    mainMarkers['bh-'+b.id]={lm,color:'#6a1b1b'};
   });
 }
 
@@ -843,7 +839,8 @@ function updateMarkers() {
     });
   });
   BH_LIST.forEach(b => {
-    const active = S.bh.has(b.id);    [mainMarkers].forEach(mks => {
+    const active = S.bh.has(b.id);
+    [mainMarkers].forEach(mks => {
       if(!mks['bh-'+b.id]) return;
       mks['bh-'+b.id].lm.setIcon(makeMarker('#6a1b1b', BH_ICONS[b.id]||'', active, 28));
     });
